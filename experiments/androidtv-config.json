@@ -1,0 +1,145 @@
+{
+	"log": {
+		"loglevel": "warning"
+	},
+	"inbounds": [
+        // sing-box workaround in this inbound, not for xray
+      {
+        "type": "tun",
+        "tag": "tun-in",
+        "address": ["172.19.0.1/30"],
+        "auto_route": true,
+        "strict_route": true,
+        "include_package": [
+            "com.google.android.youtube.tv"
+         ]
+      }
+	],
+	"outbounds": [
+		{
+			"tag": "proxy",
+			"protocol": "vless",
+			"settings": {
+				"address": "repo.tias-dev.tech",
+				"port": 443,
+				"id": "", // uuid here
+				"encryption": "none",
+				"flow": "xtls-rprx-vision"
+			},
+			"streamSettings": {
+				"sockopt": {
+					"mark": 255
+				},
+				"network": "tcp",
+				"security": "tls",
+				"tlsSettings": {
+					"allowInsecure": false,
+					"serverName": "repo.tias-dev.tech",
+					"fingerprint": "firefox"
+				}
+			}
+		},
+		{
+			"tag": "direct",
+			"protocol": "freedom",
+			"settings": {
+				"domainStrategy": "UseIP"
+			},
+			"streamSettings": {
+				"sockopt": {
+					"mark": 255
+				}
+			}
+		},
+		{
+			"tag": "block",
+			"protocol": "blackhole",
+			"settings": {
+				"response": {
+					"type": "http"
+				}
+			}
+		},
+		{
+			"tag": "dns-out",
+			"protocol": "dns",
+			"streamSettings": {
+				"sockopt": {
+					"mark": 255
+				}
+			}
+		}
+	],
+	"dns": {
+		"hosts": {
+			"domain:googleapis.cn": "googleapis.com",
+			"dns.google": "8.8.8.8",
+			"my.tias-dev.tech": "178.208.81.52",
+			"my.tias-dev.tech": "2a09:c140:feed:7:ac00:ff:fe64:9670"
+		},
+		"servers": [
+			"https://1.1.1.1/dns-query",
+			"https://dns.google/dns-query",
+			"223.5.5.5",
+			"localhost"
+		]
+	},
+	"routing": {
+		"domainMatcher": "mph",
+		"domainStrategy": "IPIfNonMatch",
+		"rules": [
+			{
+				"domain": [
+					"geosite:category-ads-all"
+				],
+				"outboundTag": "block"
+			},
+			{
+				"domain": [
+					"habr.com"
+				],
+				"outboundTag": "direct"
+			},
+			{
+				"ip": [
+					"119.29.29.29",
+					"223.5.5.5"
+				],
+				"outboundTag": "direct"
+			},
+			{
+				"protocol": [
+					"bittorrent"
+				],
+				"outboundTag": "direct"
+			},
+			{
+				"ip": [
+					"geoip:private",
+					"geoip:ru"
+				],
+				"outboundTag": "direct"
+			},
+			{
+				"domain": [
+					"geoip:ru"
+				],
+				"outboundTag": "direct"
+			},
+			{
+				"ip": [
+					"1.1.1.1",
+					"8.8.8.8"
+				],
+				"outboundTag": "proxy"
+			},
+			{
+				"domain": [
+					"dns.google"
+				],
+				"outboundTag": "proxy"
+			}
+		]
+	}
+}
+
