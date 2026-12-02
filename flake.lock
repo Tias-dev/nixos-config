@@ -3034,11 +3034,11 @@
         "tias-nixpkgs": "tias-nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1794998062,
-        "narHash": "sha256-NG+dB+0VhZNKt0zwykqHQoLIFd8DHF69LokSllYJ2PQ=",
+        "lastModified": 1796209247,
+        "narHash": "sha256-KYLWl6VPtFMazYjscN54kUxfyeerjqk4lqEMxkc3Q1I=",
         "owner": "Tias-dev",
         "repo": "nixvim-config",
-        "rev": "4c4a130f2a05d2a526de141b3e385afe418445bf",
+        "rev": "7e1e2482a9f1ac955c31b8f828c2a97364696f6d",
         "type": "github"
       },
       "original": {
