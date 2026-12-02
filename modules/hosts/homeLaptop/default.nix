@@ -13,6 +13,7 @@
     "umbriel"
     "bluetooth"
 
+    "vial"
     "develop"
     "neovim"
     "zsh"
