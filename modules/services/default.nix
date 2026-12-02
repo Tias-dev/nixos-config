@@ -11,14 +11,15 @@
 
     config = {
       assertions = let
-          defined-vhosts = (lib.sort builtins.lessThan (lib.unique config.nginx-vhosts));
-          all-vhosts = (lib.sort builtins.lessThan
-              (lib.filter
-                (vhost:
-                  (!(lib.hasPrefix "://" vhost))
-                  && (vhost != "localhost"))
-                (lib.attrNames config.services.nginx.virtualHosts)));
-          in [
+        defined-vhosts = lib.sort builtins.lessThan (lib.unique config.nginx-vhosts);
+        all-vhosts =
+          lib.sort builtins.lessThan
+          (lib.filter
+            (vhost:
+              (!(lib.hasPrefix "://" vhost))
+              && (vhost != "localhost"))
+            (lib.attrNames config.services.nginx.virtualHosts));
+      in [
         {
           assertion = defined-vhosts == all-vhosts;
           message = ''
