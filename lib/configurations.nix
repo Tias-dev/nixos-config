@@ -31,6 +31,7 @@
     class ? "nixos",
     addHomeManager ? true,
     addSelfHomeManagerModule ? true,
+    unstable-nixos ? false,
     modules ? [],
     ...
   } @ args: let
@@ -44,7 +45,12 @@
   in
     mkConfiguration
     {
-      creationFunction = inputs.nixpkgs.lib.nixosSystem;
+      creationFunction =
+        inputs."${
+          if unstable-nixos
+          then "nixos-unstable"
+          else "nixos"
+        }".lib.nixosSystem;
       modules =
         [
           # args
@@ -197,6 +203,21 @@ in rec {
         inherit username hostname flakeConfig;
         system = "x86_64-linux";
         modules = totalModules;
+      };
+    };
+    rasberry-pi-5 = {
+      hostname,
+      username,
+      modules ? [],
+    }: let
+      personaModuleName = getPersonalModuleName hostname;
+      totalModules = modules ++ [personaModuleName "rpi5"];
+    in {
+      flake.nixosConfigurations.${hostname} = mkNixos {
+        inherit username hostname flakeConfig;
+        system = "aarch64-linux";
+        modules = totalModules;
+        unstable-nixos = true;
       };
     };
 

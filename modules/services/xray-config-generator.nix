@@ -43,6 +43,8 @@
             class Client(BaseModel):
                 id: str
                 flow: str
+                reverse: Any | None = None
+                email: str | None = None
 
 
             class Clients(BaseModel):

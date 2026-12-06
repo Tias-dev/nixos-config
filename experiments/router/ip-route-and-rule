@@ -1,0 +1,12 @@
+# add to /etc/config/network
+# to persist ip rule and ip route confs
+
+config route
+	option interface 'loopback'
+	option type 'local'
+	option target '0.0.0.0/0'
+	option table '100'
+
+config rule
+	option mark '0x1'
+	option lookup '100'

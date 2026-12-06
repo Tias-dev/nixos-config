@@ -1,0 +1,4 @@
+# add to /etc/iproute2/rt_tables
+# to persist table 100
+
+100 vpn
