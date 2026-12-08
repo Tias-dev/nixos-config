@@ -34,6 +34,16 @@ in {
             };
           };
         };
+        "raspberry-pin" = rec {
+          hostname = "raspberry-pin";
+          profiles = {
+            system = {
+              user = "root";
+              sshUser = "raspberrian";
+              path = deploy-rs.lib.${system}.activate.nixos self.nixosConfigurations.${hostname};
+            };
+          };
+        };
       };
     };
 

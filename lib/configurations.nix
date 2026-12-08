@@ -31,7 +31,6 @@
     class ? "nixos",
     addHomeManager ? true,
     addSelfHomeManagerModule ? true,
-    unstable-nixos ? false,
     modules ? [],
     ...
   } @ args: let
@@ -46,11 +45,7 @@
     mkConfiguration
     {
       creationFunction =
-        inputs."${
-          if unstable-nixos
-          then "nixos-unstable"
-          else "nixos"
-        }".lib.nixosSystem;
+        inputs.nixpkgs.lib.nixosSystem;
       modules =
         [
           # args
@@ -87,6 +82,32 @@
           ]
           else []
         );
+    };
+  mkRpi5 = {
+    flakeConfig,
+    hostname,
+    username,
+    modules ? [],
+    ...
+  }:
+    mkConfiguration {
+      creationFunction =
+        inputs.nixos-raspberrypi.lib.nixosSystem;
+      modules = [
+        {
+          config._module.args = {
+            inherit hostname username;
+          };
+        }
+        ({lib, ...}: {
+          imports = collectTypedModules {
+            config = flakeConfig;
+            type = "nixos";
+            addSelfModule = false;
+            modules = lib.lists.uniqueStrings modules;
+          };
+        })
+      ];
     };
   # home-manager only
   mkHomeManager = {
@@ -205,19 +226,21 @@ in rec {
         modules = totalModules;
       };
     };
-    rasberry-pi-5 = {
+    raspberry-pi-5 = {
       hostname,
       username,
       modules ? [],
     }: let
       personaModuleName = getPersonalModuleName hostname;
       totalModules = modules ++ [personaModuleName "rpi5"];
-    in {
-      flake.nixosConfigurations.${hostname} = mkNixos {
+      cfg = mkRpi5 {
         inherit username hostname flakeConfig;
-        system = "aarch64-linux";
         modules = totalModules;
-        unstable-nixos = true;
+      };
+    in {
+      flake = {
+        nixosConfigurations.${hostname} = cfg;
+        images.${hostname} = cfg.config.system.build.sdImage;
       };
     };
 

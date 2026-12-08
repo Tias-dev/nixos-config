@@ -17,6 +17,48 @@ in {
     networking = {
       proxy.default = proxy-addr;
       proxy.noProxy = "127.0.0.1,localhost";
+      firewall.extraReversePathFilterRules = ''
+        meta mark & 1 == 1 accept
+      '';
+      nftables = {
+        tables.xray = {
+          family = "inet";
+          content = ''
+            define XRAY_RESERVED_IP = {
+                10.0.0.0/8,
+                100.64.0.0/10,
+                127.0.0.0/8,
+                169.254.0.0/16,
+                172.16.0.0/12,
+                192.0.0.0/24,
+                224.0.0.0/4,
+                240.0.0.0/4,
+                255.255.255.255/32
+            }
+
+            chain xray_prerouting {
+                type filter hook prerouting priority mangle; policy accept;
+                counter
+                ip daddr $XRAY_RESERVED_IP return
+                ip daddr 192.168.0.0/16 tcp dport != 53 return
+                ip daddr 192.168.0.0/16 udp dport != 53 return
+                ip protocol tcp tproxy ip to 127.0.0.1:12345 meta mark set mark | 1
+                ip protocol udp tproxy ip to 127.0.0.1:12345 meta mark set mark | 1
+            }
+
+            chain xray_output {
+                type route hook output priority mangle; policy accept;
+                counter
+                ip daddr $XRAY_RESERVED_IP return
+                ip daddr 192.168.0.0/16 tcp dport != 53 return
+                ip daddr 192.168.0.0/16 udp dport != 53 return
+                meta mark & 0xff == 2 return
+                ip protocol tcp meta mark set mark | 1
+                ip protocol udp meta mark set mark | 1
+            }
+          '';
+        };
+      };
     };
     sops = {
       secrets.xray-client = {
