@@ -1,3 +1,6 @@
 2026-10-15 Complete kde-connect integration +FIX
 x 2026-11-19 2026-10-20 fix stylix module integrity(dms/noctalia/mac-tahoe)
-2026-11-19 Add xray-server feature to map all nginx virtualhosts in one cert file and manage them manually
+x 2026-12-08 2026-11-19 Add xray-server feature to map all nginx virtualhosts in one cert file and manage them manually
+2026-12-08 Add automatically ip route and rules for xray(1 table, 2 rules)
+2026-12-08 set greeter to auto login when under LUKS
+2026-12-09 play with plymouth lusk screen

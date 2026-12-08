@@ -1,11 +1,18 @@
-{configurations-lib, ...}: {
+{
+  configurations-lib,
+  inputs,
+  ...
+}: {
   config = configurations-lib.personalNixosModule {
     hostname = "laptop-tias";
-    module = ({
+    module = {
       lib,
       config,
       ...
     }: {
+      imports = [
+        inputs.disko.nixosModules.disko
+      ];
       options.swap-size = lib.mkOption {
         type = lib.types.int;
         default = 16 * 1024; # 16 GB
@@ -18,6 +25,11 @@
             size = config.swap-size;
           }
         ];
+        boot.loader = {
+	      efi = {
+		efiSysMountPoint = lib.mkForce "/boot";
+		};
+	};
         disko.devices = {
           disk.main = {
             device = "/dev/disk/by-id/nvme-HFS001TEJ9X110N_5YD7N027214707U46";
@@ -35,6 +47,7 @@
                     format = "vfat";
                     mountpoint = "/boot";
                     mountOptions = ["umask=0077"];
+		    extraArgs = ["-F" "32"];
                   };
                 };
                 luks = {
@@ -45,8 +58,8 @@
                     name = "cryptroot";
                     settings.allowDiscards = true;
                     content = {
-                        type = "lvm_pv";
-                        vg = "vg0";
+                      type = "lvm_pv";
+                      vg = "vg0";
                     };
                   };
                 };
@@ -67,18 +80,18 @@
                   };
                 };
                 games = {
-                    size = "100%FREE";
-                    content = {
-                      type = "filesystem";
-                      format = "ext4";
-                      extraArgs = ["-L" "games"];
-                    };
+                  size = "100%FREE";
+                  content = {
+                    type = "filesystem";
+                    format = "ext4";
+                    extraArgs = ["-L" "games"];
+                  };
                 };
               };
             };
           };
         };
       };
-    });
+    };
   };
 }
