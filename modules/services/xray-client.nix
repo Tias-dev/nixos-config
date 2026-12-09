@@ -5,6 +5,7 @@ in {
   flake.modules.nixos.xray-client = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     proxy-addr = "socks5://localhost:10800";
@@ -20,6 +21,8 @@ in {
       firewall.extraReversePathFilterRules = ''
         meta mark & 1 == 1 accept
       '';
+
+      # nftables routing + iproute for transparent proxy
       nftables = {
         tables.xray = {
           family = "inet";
@@ -59,7 +62,33 @@ in {
           '';
         };
       };
+      networkmanager.dispatcherScripts = [
+        {
+          source = pkgs.writeText "upHook" ''
+            if [ "$2" != "up" ]; then
+              logger "exit: event $2 != up"
+              exit
+            fi
+
+            logger "Start setting xray routes"
+            ${pkgs.iproute2}/bin/ip route replace local default dev lo table xray
+
+            ${pkgs.iproute2}/bin/ip rule del fwmark 0x1/0xff table xray 2>/dev/null || true
+            ${pkgs.iproute2}/bin/ip rule add fwmark 0x1/0xff table xray
+
+            ${pkgs.iproute2}/bin/ip rule del fwmark 0x2/0xff table main 2>/dev/null || true
+            ${pkgs.iproute2}/bin/ip rule add fwmark 0x2/0xff table main
+            logger "xray routes: Done"
+
+          '';
+          type = "basic";
+        }
+      ];
     };
+    # ensure ip route table 100 exists
+    environment.etc."iproute2/rt_tables.d/xray.conf".text = ''
+      100 xray
+    '';
     sops = {
       secrets.xray-client = {
         format = "json";
