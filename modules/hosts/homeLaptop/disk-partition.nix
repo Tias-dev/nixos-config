@@ -26,10 +26,10 @@
           }
         ];
         boot.loader = {
-	      efi = {
-		efiSysMountPoint = lib.mkForce "/boot";
-		};
-	};
+          efi = {
+            efiSysMountPoint = lib.mkForce "/boot";
+          };
+        };
         disko.devices = {
           disk.main = {
             device = "/dev/disk/by-id/nvme-HFS001TEJ9X110N_5YD7N027214707U46";
@@ -47,7 +47,7 @@
                     format = "vfat";
                     mountpoint = "/boot";
                     mountOptions = ["umask=0077"];
-		    extraArgs = ["-F" "32"];
+                    extraArgs = ["-F" "32"];
                   };
                 };
                 luks = {
