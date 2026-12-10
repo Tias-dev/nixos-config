@@ -116,7 +116,6 @@ in {
               then "spawn noctalia msg session lock"
               else "spawn ${lock-cmd}";
             "Mod+Shift+P" = "spawn noctalia msg panel-toggle session";
-            # alt + tab to switch between monitors?
             "Mod+D" = "spawn noctalia msg panel-toggle launcher";
             "Mod+Q" = "window-close";
 
@@ -180,6 +179,8 @@ in {
             "Mod+Alt+8" = "column-move-to-workspace 8";
             "Mod+Alt+9" = "column-move-to-workspace 9";
             "Mod+Alt+0" = "column-move-to-workspace 10";
+
+            # alt + tab to switch between monitors?
             "Alt+Tab" = "output-focus-next";
 
             "Mod+Comma" = "window-consume-from-right";
@@ -190,7 +191,6 @@ in {
             "Mod+Alt+V" = "window-toggle-floating";
             "Mod+Alt+M" = "window-toggle-maximize";
             "Mod+Alt+N" = "window-toggle-maximize-to-edges";
-            "Mod+Alt+P" = "window-toggle-pinned";
             "Mod+C" = "window-center";
 
             "Mod+R" = "window-cycle-primary-extent";
@@ -205,6 +205,13 @@ in {
             "Mod+Ctrl+A" = "spawn noctalia msg annotate";
 
             "Mod+Space" = "keyboard-layout-next";
+
+            # scratchpad
+            "Mod+Ctrl+Z" = "window-move-to-scratchpad";
+            "Mod+Z" = "scratchpad-toggle";
+            "Mod+Shift+Ctrl+Z" = "window-restore-from-scratchpad";
+            "Mod+Tab" = "scratchpad-window-show-next";
+            "Mod+Shift+Tab" = "scratchpad-window-show-previous";
           };
         };
       };

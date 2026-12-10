@@ -19,7 +19,7 @@ in {
       proxy.default = proxy-addr;
       proxy.noProxy = "127.0.0.1,localhost";
       firewall.extraReversePathFilterRules = ''
-        meta mark & 1 == 1 accept
+        meta mark & 0xff == 0x1 accept
       '';
 
       # nftables routing + iproute for transparent proxy

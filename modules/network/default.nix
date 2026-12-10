@@ -10,6 +10,7 @@
       ];
       nftables.enable = true;
     };
+    services.resolved.enable = true;
     systemd.services.NetworkManager-wait-online.enable = false; # improve boot time by disabling waiting for network
   };
   flake.modules.nixos.remote-servers = {
