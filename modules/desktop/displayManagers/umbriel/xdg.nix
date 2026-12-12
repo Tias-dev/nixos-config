@@ -1,12 +1,12 @@
-{inputs, ...}: {
+{
   config.flake.modules.homeManager.umbriel = {
     config,
-    system,
+    pkgs,
     ...
   }: {
     config = {
       xdg.portal = {
-        extraPortals = [inputs.xdg-desktop-portal-umbriel.packages.${system}.default];
+        extraPortals = [pkgs.xdg-desktop-portal-umbriel];
         configPackages = [config.programs.umbriel.package];
       };
     };

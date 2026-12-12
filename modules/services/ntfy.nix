@@ -73,19 +73,16 @@
           sopsFile = ../../secrets/ntfy/secrets.yaml;
           format = "yaml";
           key = "admin-password";
-          owner = "ntfy-sh";
         };
         ntfy-notifier-pass = {
           sopsFile = ../../secrets/ntfy/secrets.yaml;
           format = "yaml";
           key = "notifier-password";
-          owner = "ntfy-sh";
         };
         ntfy-notify-forwarder-pass = {
           sopsFile = ../../secrets/ntfy/secrets.yaml;
           format = "yaml";
           key = "notify-forwarder-password";
-          owner = "ntfy-sh";
         };
       };
     };

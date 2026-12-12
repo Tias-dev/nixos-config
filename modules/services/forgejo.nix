@@ -101,18 +101,19 @@ in {
         owner = "forgejo";
       };
     };
-    services.gitea-actions-runner = lib.mkIf addDefaultRunner {
-      package = pkgs.forgejo-runner;
+    services.forgejo-runner = lib.mkIf addDefaultRunner {
       instances.default = {
         enable = true;
-        name = "monolith";
         url = "https://${domain}";
-        tokenFile = config.sops.secrets.forgejo-runner-token.path;
         labels = [
           "ubuntu-latest:docker://node:18-bullseye"
           "native:host"
         ];
         settings = {
+          server.connections.default = {
+            uuid = "4d255629-6208-4a02-a637-25aa7ae34924";
+            token_url = config.sops.secrets.forgejo-runner-token.path;
+          };
           container = {
             valid_volumes = [
               "/nix/store"

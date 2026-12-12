@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{
   config.flake.modules.nixos.umbriel = {
     config,
     username,
@@ -7,8 +7,6 @@
     ...
   }: {
     tui-greeter.enable = false;
-
-    imports = [inputs.noctalia-greeter.nixosModules.default];
     services.greetd.settings = lib.mkIf (config.boot.initrd.luks.devices != {}) {
       initial_session = {
         # bypass auth if OS behind LUKS encryption

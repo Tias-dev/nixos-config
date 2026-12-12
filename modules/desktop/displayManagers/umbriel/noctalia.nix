@@ -14,7 +14,6 @@
     };
     programs.noctalia = {
       enable = true;
-
       settings = {
         theme = {
           mode = "dark";
