@@ -1,62 +1,67 @@
 keys:
-  - &laptop-raison age1m4rcl2y5xafgruq5ecwa67nwjgh3yv7r9795mke3jzyfwf5gv4asafvx2r
-  - &tabuchkin-nix age1f8uphc8qzg9km5lx22s52e50hy2f2w3mxsl7w448yxlg7jzg5fqs7dvz4c
+  - &laptop-tias age1m4rcl2y5xafgruq5ecwa67nwjgh3yv7r9795mke3jzyfwf5gv4asafvx2r
   - &tias-dev-tech age1mm4um3f4wp0gx3e5u9zkdhx63n9wzvpnkg4k0azd8wvzg37vt45qpyqxc0
   - &repo-tias-dev-tech age1fjjlu6xy8hswy89987434fytf6j6894nh3qg2ruhnjd4e9us95rqh3zz48
+  - &raspberry-pin age1vpaxsd0gscaz7kxla2099cwvc8n6tphrm4wzn9qscah2mxss4s6qdus42g
 creation_rules:
   - path_regex: secrets/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
   - path_regex: secrets/forgejo/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
           - *repo-tias-dev-tech
   - path_regex: secrets/radicale/[^/]+\.(yaml|json|env|ini|htpass)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
   - path_regex: secrets/grafana/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
           - *repo-tias-dev-tech
   - path_regex: secrets/xray/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
   - path_regex: secrets/xray/per-server/repo.tias-dev.tech/[^/]+\.yaml
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *repo-tias-dev-tech
   - path_regex: secrets/matrix/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
   - path_regex: secrets/ntfy/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
   - path_regex: secrets/postgrest/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
   - path_regex: secrets/samba/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
   - path_regex: secrets/webdav/[^/]+$
     key_groups:
       - age:
-          - *laptop-raison
+          - *laptop-tias
           - *tias-dev-tech
+  - path_regex: secrets/per-server/raspberry-pin/.*
+    key_groups:
+      - age:
+          - *laptop-tias
+          - *raspberry-pin

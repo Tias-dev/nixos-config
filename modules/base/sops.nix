@@ -8,6 +8,9 @@
       age.keyFile = "${home-path}/${username}/.config/sops/age/keys.txt";
     };
   };
+  cross-compile-sops-arm = inputs.sops-nix.packages.aarch64-linux.sops-install-secrets.override {
+    buildGoModule = inputs.nixpkgs.legacyPackages.x86_64-linux.pkgsCross.aarch64-multiplatform.buildGoModule;
+  };
 in {
   config.flake.modules = {
     nixos.sops = {
@@ -22,6 +25,7 @@ in {
           type = lib.types.str;
           default = "/home";
         };
+        sops-cross-compile-arm = lib.mkEnableOption "Change sops.package to arm64 cross compile fast";
       };
       imports = [
         inputs.sops-nix.nixosModules.default
@@ -29,6 +33,7 @@ in {
       ];
       config = {
         environment.systemPackages = with pkgs; [sops];
+        sops.package = lib.mkIf config.sops-cross-compile-arm cross-compile-sops-arm;
       };
     };
 

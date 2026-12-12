@@ -59,6 +59,7 @@ in {
         # for home-manager
         programs.dconf.enable = true;
       };
+
       rpi5 = {
         pkgs,
         username,
@@ -71,19 +72,12 @@ in {
         ];
 
         config = {
+          # cross compile sops secrets install if enabled
+          sops-cross-compile-arm = true;
           # default config
           networking = {
             hostName = hostname;
             networkmanager.enable = false;
-            # Включаем wpa_supplicant для автоподключения при загрузке
-            wireless = {
-              enable = true;
-              networks = {
-                "ВЗРЫВ" = {
-                  psk = "qwerty2411";
-                };
-              };
-            };
           };
 
           # Включаем Flakes и новый CLI

@@ -232,7 +232,7 @@ in rec {
       modules ? [],
     }: let
       personaModuleName = getPersonalModuleName hostname;
-      totalModules = modules ++ [personaModuleName "rpi5"];
+      totalModules = modules ++ [personaModuleName "rpi5" "sops"];
       cfg = mkRpi5 {
         inherit username hostname flakeConfig;
         modules = totalModules;
