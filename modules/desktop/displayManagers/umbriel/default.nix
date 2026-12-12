@@ -110,7 +110,6 @@ in {
           keybinds = {
             "Mod+T" = "spawn ${terminal.path}";
             "Mod+B" = "spawn ${lib.getExe config.browser.package}";
-            "Mod+Shift+Slash" = "cheatsheet-toggle";
             "Mod+Shift+L" =
               if lock-cmd == null
               then "spawn noctalia msg session lock"
@@ -207,9 +206,9 @@ in {
             "Mod+Space" = "keyboard-layout-next";
 
             # scratchpad
-            "Mod+Ctrl+Z" = "window-move-to-scratchpad";
-            "Mod+Z" = "scratchpad-toggle";
-            "Mod+Shift+Ctrl+Z" = "window-restore-from-scratchpad";
+            "Mod+Ctrl+Slash" = "window-move-to-scratchpad";
+            "Mod+Slash" = "scratchpad-toggle";
+            "Mod+Shift+Ctrl+Slash" = "window-restore-from-scratchpad";
             "Mod+Tab" = "scratchpad-window-show-next";
             "Mod+Shift+Tab" = "scratchpad-window-show-previous";
           };
