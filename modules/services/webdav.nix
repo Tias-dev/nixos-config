@@ -65,7 +65,6 @@
       "${subdomain}.${config.networking.domain}" = {
         forceSSL = true;
         enableACME = true;
-        http2 = false;
         locations."/" = {
           proxyPass = "http://localhost:${toString port}";
           recommendedProxySettings = true;

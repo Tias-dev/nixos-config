@@ -59,8 +59,7 @@ in {
                   id = "TP-Link_2274_5G";
                   interface-name = "wlp63s0";
                   type = "wifi";
-                  uuid = "8b7b16d0-f0a9-4ddd-86cf-8bd5dfec1290";
-                  autoconnect = true;
+                  uuid = "db69ded4-cf95-4c09-b000-a3b74ce2997f";
                 };
                 ipv4 = {
                   method = "auto";
