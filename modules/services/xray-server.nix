@@ -175,7 +175,6 @@ in {
             # Setup all vhosts to listen at 80 port for acme-challenges + redirecting to https
             services.nginx.virtualHosts = lib.mkOption {
               type = lib.types.attrsOf (lib.types.submodule ({
-                config,
                 name,
                 ...
               }: {

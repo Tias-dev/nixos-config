@@ -1,5 +1,8 @@
 {
-  config.flake.lib.mkTailscaleService = {port ? 51016}: {
+  config.flake.lib.mkTailscaleService = {
+    port ? 51016,
+    allowNginxUseCerts ? true,
+  }: {
     config,
     lib,
     ...
@@ -7,6 +10,7 @@
     services.tailscale = {
       enable = true;
       inherit port;
+      permitCertUid = lib.mkIf allowNginxUseCerts "nginx";
     };
     services.resolved.enable = lib.mkForce true;
 

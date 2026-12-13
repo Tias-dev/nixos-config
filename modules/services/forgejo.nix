@@ -101,18 +101,29 @@ in {
         owner = "forgejo";
       };
     };
-    services.forgejo-runner = lib.mkIf addDefaultRunner {
-      instances.default = {
-        enable = true;
-        url = "https://${domain}";
-        labels = [
-          "ubuntu-latest:docker://node:18-bullseye"
-          "native:host"
+    systemd.services.forgejo-runner-default = lib.mkIf addDefaultRunner {
+      after = ["forgejo.service"];
+      wants = ["forgejo.service"];
+      serviceConfig = {
+        LoadCredential = [
+          "runner-token:${config.sops.secrets.forgejo-runner-token.path}"
         ];
+      };
+    };
+    services.forgejo-runner = lib.mkIf addDefaultRunner (let
+      instance-name = "default";
+    in {
+      instances.${instance-name} = {
+        enable = true;
         settings = {
+          runner.labels = [
+            "ubuntu-latest:docker://node:18-bullseye"
+            "native:host"
+          ];
           server.connections.default = {
+            url = "https://${domain}";
             uuid = "4d255629-6208-4a02-a637-25aa7ae34924";
-            token_url = config.sops.secrets.forgejo-runner-token.path;
+            token_url = "file:/run/credentials/forgejo-runner-${instance-name}.service/runner-token";
           };
           container = {
             valid_volumes = [
@@ -136,7 +147,7 @@ in {
           ]
           ++ extraRunnerHostPackages;
       };
-    };
+    });
   };
 
   config.flake.modules.homeManager.forgejo-client = {pkgs, ...}: {

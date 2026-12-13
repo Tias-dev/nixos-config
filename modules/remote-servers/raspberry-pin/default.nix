@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  inputs,
   configurations-lib,
   ...
 }: let
@@ -53,12 +54,13 @@ in {
                   psk = "$phone";
                 };
               };
-              "home" = {
+              TP-Link_2274_5G = {
                 connection = {
                   id = "TP-Link_2274_5G";
                   interface-name = "wlp63s0";
                   type = "wifi";
-                  uuid = "6b6e91fb-8640-48b8-97a5-051b36ee55e4";
+                  uuid = "8b7b16d0-f0a9-4ddd-86cf-8bd5dfec1290";
+                  autoconnect = true;
                 };
                 ipv4 = {
                   method = "auto";
@@ -70,7 +72,7 @@ in {
                 proxy = {};
                 wifi = {
                   mode = "infrastructure";
-                  ssid = "TODO"; # TODO: replace by real value
+                  ssid = "TP-Link_2274_5G";
                 };
                 wifi-security = {
                   auth-alg = "open";
@@ -80,8 +82,9 @@ in {
               };
             };
           };
-          imports = [
+          imports = with inputs.nixos-raspberrypi.nixosModules; [
             (mkTailscaleService {})
+            raspberry-pi-5.display-vc4
           ];
         };
       })

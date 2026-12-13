@@ -42,7 +42,9 @@ in {
           gitMinimal
         ]);
 
+        services.resolved.enable = true;
         networking = {
+          nameservers = ["8.8.8.8"];
           inherit domain;
         };
         security.sudo.wheelNeedsPassword = false;
@@ -72,12 +74,14 @@ in {
         ];
 
         config = {
+          security.sudo.wheelNeedsPassword = false;
+          sdImage.compressImage = false;
           # cross compile sops secrets install if enabled
           sops-cross-compile-arm = true;
           # default config
           networking = {
             hostName = hostname;
-            networkmanager.enable = false;
+            networkmanager.enable = true;
           };
 
           # Включаем Flakes и новый CLI

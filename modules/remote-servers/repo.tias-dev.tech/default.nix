@@ -67,7 +67,6 @@ in {
         inherit hostname domain;
         module = {
           config,
-          lib,
           ...
         }: {
           # setup xray secrets and service

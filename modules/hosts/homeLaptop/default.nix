@@ -21,7 +21,6 @@
     "alacritty"
     "tmux"
     "docker"
-    "virtualbox"
     "deploy"
     "config-merge"
 

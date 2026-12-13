@@ -11,7 +11,7 @@ in {
 
     deploy = {
       nodes = {
-        "tias-dev.tech" = rec {
+        "tias-dev-tech" = rec {
           hostname = "tias-dev.tech";
           profiles = {
             system = {
@@ -22,7 +22,7 @@ in {
             };
           };
         };
-        "repo.tias-dev.tech" = rec {
+        "repo-tias-dev-tech" = rec {
           confirmTimeout = 60;
           hostname = "repo.tias-dev.tech";
           profiles = {
@@ -40,7 +40,7 @@ in {
             system = {
               user = "root";
               sshUser = "raspberrian";
-              path = deploy-rs.lib.${system}.activate.nixos self.nixosConfigurations.${hostname};
+              path = deploy-rs.lib."aarch64-linux".activate.nixos self.nixosConfigurations.${hostname};
             };
           };
         };

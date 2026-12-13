@@ -42,8 +42,7 @@
       url = "github:noctalia-dev/umbriel/cachix";
     };
     noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/noctalia/cachix";
     };
     sops-nix = {
       url = "github:mic92/sops-nix";

@@ -1,5 +1,5 @@
 {configurations-lib, ...}: let
-  domain = "raspberry-pin.tail5dba31.ts.net";
+  domain = "opencloud.tias-dev.tech";
 in {
   config =
     configurations-lib.personalRemoteNixosModule
@@ -10,40 +10,73 @@ in {
         pkgs,
         ...
       }: {
-        # 1. Open firewall ports for HTTP/HTTPS
+        # add cosmic wm
         networking.firewall.allowedTCPPorts = [80 443];
-        sops.secrets.raspberrian-opencloud-admin-creds = {
-          sopsFile = ../../../secrets/per-server/raspberry-pin/opencloud-admin-creds.env;
-          format = "dotenv";
-          key = "";
+        services.desktopManager.cosmic.enable = true;
+        services.displayManager.cosmic-greeter.enable = true;
+        sops.secrets = {
+          raspberrian-opencloud-admin-creds = {
+            sopsFile = ../../../secrets/per-server/raspberry-pin/opencloud-admin-creds.env;
+            format = "dotenv";
+            key = "";
+          };
+          regru-creds = {
+            sopsFile = ../../../secrets/per-server/raspberry-pin/regru-creds.env;
+            format = "dotenv";
+            key = "";
+          };
         };
-        # 2. Nextcloud Service Configuration
         services.opencloud = {
           enable = true;
           package = pkgs.opencloud;
-          url = "https://0.0.0.0:9200";
-          address = "0.0.0.0";
+          url = "https://raspberry-pin.tail5dba31.ts.net";
+          stateDir = "/mnt/storage/opencloud";
+          address = "127.0.0.1";
           port = 9200;
           environmentFile = config.sops.secrets.raspberrian-opencloud-admin-creds.path;
           environment = {
             PROXY_TLS = "false";
-            OC_BASE_DATA_PATH = "/mnt/storage/opencloud";
           };
         };
 
+        security.acme = {
+          acceptTerms = true;
+          defaults.email = "www.tias.dev@gmail.com";
+          certs.${domain} = {
+            dnsProvider = "reg.ru";
+            environmentFile = config.sops.secrets.regru-creds.path;
+            group = "nginx";
+          };
+        };
         services.nginx = {
           enable = true;
-          virtualHosts."opencloud.tias-dev.tech" = {
-            enableACME = false;
-            forceSSL = false; # redirected from public node over secured tunnel
-            locations."/" = {
-              proxyPass = "http://127.0.0.1:9200";
-              proxyWebsockets = true;
-              recommendedProxySettings = true;
+          recommendedProxySettings = true;
+          recommendedTlsSettings = true;
+          virtualHosts = {
+            "${domain}" = {
+              forceSSL = true;
+              useACMEHost = domain;
+              locations."/" = {
+                proxyPass = "http://127.0.0.1:9200";
+                proxyWebsockets = true;
+                recommendedProxySettings = true;
+              };
+              extraConfig = ''
+                client_max_body_size 10G;
+              '';
             };
-            extraConfig = ''
-              client_max_body_size 10G
-            '';
+            "raspberry-pin.tail5dba31.ts.net" = {
+              forceSSL = true;
+              sslCertificate = "/var/lib/nginx/certs/raspberry-pin.tail5dba31.ts.net.crt";
+              sslCertificateKey = "/var/lib/nginx/certs/raspberry-pin.tail5dba31.ts.net.key";
+              locations."/" = {
+                proxyPass = "http://127.0.0.1:9200";
+                proxyWebsockets = true;
+                extraConfig = ''
+                  client_max_body_size 10G;
+                '';
+              };
+            };
           };
         };
       };
