@@ -17,6 +17,13 @@
         rev = "35df458f7d9478fa88c74af762dcd296cdfd485d";
         hash = "sha256-6UWmfFQ9JVyg653bPQCB5M4jJAJO+V85rU7zP4cs1VI";
       };
+      zsh-fzf-tab =
+        pkgs.fetchFromGithub {
+            owner = "Aloxaf";
+            repo = "fzf-tab";
+            rev = "24105b15714bfec37989ed5c5b6e60f572253019";
+            hash = "";
+        };
     in {
       enable = true;
       enableCompletion = true;
@@ -69,15 +76,16 @@
       # extra plugins source
       # aka add to the end of .zshrc
       initContent = lib.mkAfter ''
-        source ${zsh-fzf-search}/zsh-fzf-history-search.plugin.zsh
-
-
         ZVM_SYSTEM_CLIPBOARD_ENABLED=true
         ZVM_VI_SURROUND_BINDKEY=s-prefix
         export KEYTIMEOUT=1
 
         source ${pkgs.zsh-vi-mode}/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
 
+        source ${zsh-fzf-search}/zsh-fzf-history-search.plugin.zsh
+
+        autoload -U compinit; compinit
+        source ${zsh-fzf-tab}/fzf-tab.plugin.zsh
       '';
     };
     home.packages = lib.mkIf config.programs.sesh.enable [sesh-completions];

@@ -29,13 +29,18 @@
     "nginx"
     "postgresql"
   ];
-  mkSimpleSiteFromPkg = package: {config, ...}: {
-    nginx-vhosts = ["${package.name}.${config.networking.domain}"];
+  mkSimpleSiteFromPkg = package: sub-domain: {config, ...}: {
+    nginx-vhosts = ["${sub-domain}.${config.networking.domain}"];
     services.nginx.virtualHosts = {
-      "${package.name}.${config.networking.domain}" = {
+      "${sub-domain}.${config.networking.domain}" = {
         forceSSL = true;
         enableACME = true;
         root = "${package}";
+        locations."/" = {
+          extraConfig = ''
+            try_files $uri $uri.html $uri/ =404;
+          '';
+        };
       };
     };
   };
@@ -99,8 +104,9 @@ in {
               services.postgresql.enableTCPIP = true; # for connect over tailscale
               services.postgresql.authentication = "host postgres authenticator 100.123.204.121/32 password";
             }
-            # (mkSimpleSiteFromPkg inputs.tias-nixpkgs.packages.${system}.frontend-labs_simple-site)
-            (mkSimpleSiteFromPkg inputs.tias-nixpkgs.packages.${system}.frontend-labs_dashboard-site)
+            (mkSimpleSiteFromPkg inputs.tias-nixpkgs.packages.${system}.frontend-labs_simple-site "simple-site")
+            (mkSimpleSiteFromPkg inputs.tias-nixpkgs.packages.${system}.frontend-labs_dashboard-site "dashboard-site")
+            (mkSimpleSiteFromPkg inputs.tias-nixpkgs.packages.${system}.frontend-labs_store-site "store-site")
           ];
           security.acme.acceptTerms = true;
           security.acme.defaults.email = email;

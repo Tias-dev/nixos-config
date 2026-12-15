@@ -818,11 +818,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1787559586,
-        "narHash": "sha256-onL0VLf9vPllmT0H/OlURIU5r5t5WIEl7t4tVNKT0Nw=",
+        "lastModified": 1793576659,
+        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "rev": "9d0d87172c374f89da73c1cfe6d81ae62feac1f1",
+        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
         "type": "github"
       },
       "original": {
@@ -1207,12 +1207,12 @@
         "treefmt-nix": "treefmt-nix_9"
       },
       "locked": {
-        "lastModified": 1794326106,
+        "lastModified": 1797253708,
         "lfs": true,
-        "narHash": "sha256-hhOdbnGTv3DEdzAvQ39Q2WL7doiXEGBEcCiYJw90FZQ=",
+        "narHash": "sha256-s5M7wxTWjBo0U6uJUPIdXsXjU2vDJbSHg+W0iXgNX/I=",
         "ref": "refs/heads/trunk",
-        "rev": "436f03f39e2025dda5005e7f74e450de77854bb3",
-        "revCount": 21,
+        "rev": "8e69a6d09d8e397146243c25b02abc7d55f947ad",
+        "revCount": 27,
         "type": "git",
         "url": "https://github.com/Tias-dev/frontend-labs.git"
       },
@@ -2436,16 +2436,16 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1788316716,
-        "narHash": "sha256-bc7rSpXIdn9QWGNqfWcPZWOhEVF8NoeAZkWq0XWnf/k=",
+        "lastModified": 1794165970,
+        "narHash": "sha256-XuAV2cUwaod3Bt4XFVqiXz3v1w2ex16W6Sv4S7EWres=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "3ed67ec0a4d3c7ab4ae1f04f8ee8df07bfa506a2",
+        "rev": "ac588ef1c914865dad517b337ea0eb9694a4021c",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-unstable",
+        "ref": "nixos-26.05",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -2507,11 +2507,11 @@
         "tias-nixpkgs": "tias-nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1792694330,
-        "narHash": "sha256-I8OyzzR4CmbV5QhkXZqVl4wHZZH/Eu728nuHtSDafko=",
+        "lastModified": 1796817558,
+        "narHash": "sha256-4+B7aPkVjS9/UkWgt03LZAIQeD/AizVni2q15/yV7xM=",
         "owner": "Tias-dev",
         "repo": "nixvim-config",
-        "rev": "d31f809aacf780333d0f56bbabe110ea13960d68",
+        "rev": "9738508f15858a346bb5e4f741863ec4921335ca",
         "type": "github"
       },
       "original": {
@@ -2532,15 +2532,16 @@
         "systems": "systems_8"
       },
       "locked": {
-        "lastModified": 1788190018,
-        "narHash": "sha256-59BAfH0txPAZrPBF4QJqwvUWppD+ICrcjA1LZAmPnrQ=",
+        "lastModified": 1794351795,
+        "narHash": "sha256-UHEzSMFI/2M3e+tvFT+D3kHp0aAeAjb9AjVL1CEaZ3I=",
         "owner": "nix-community",
         "repo": "nixvim",
-        "rev": "41844750e55f17b1385d5b09ca7ade5f11f49506",
+        "rev": "1523bd93bd60b4a667510664e7863d8fe56eb128",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
+        "ref": "nixos-26.05",
         "repo": "nixvim",
         "type": "github"
       }
@@ -3002,18 +3003,16 @@
       }
     },
     "systems_8": {
-      "flake": false,
       "locked": {
-        "lastModified": 1774449309,
-        "narHash": "sha256-brhZ8DmuGtzkCYHJg4HEd602amKm89Y9ytsFZ5uWD1w=",
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
         "owner": "nix-systems",
         "repo": "default",
-        "rev": "c29398b59d2048c4ab79345812849c9bd15e9150",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
         "type": "github"
       },
       "original": {
         "owner": "nix-systems",
-        "ref": "future-26.11",
         "repo": "default",
         "type": "github"
       }
@@ -3047,11 +3046,11 @@
         "ost-toolkit": "ost-toolkit"
       },
       "locked": {
-        "lastModified": 1794326133,
-        "narHash": "sha256-h3zxh8dwZfNjkfQzaT9xx4eCKoCgLyfm5SFhiQa5jY4=",
+        "lastModified": 1797253891,
+        "narHash": "sha256-6W/DCgThVkdRyiEUs+QBL8fE7DLTMipNmmk5XjiOT5A=",
         "owner": "Tias-dev",
         "repo": "tias-nixpkgs",
-        "rev": "b64b0b88be60ab1231c3d046e4305b3724c54c65",
+        "rev": "dedad609633145841c0b11d30a16e24e4da81232",
         "type": "github"
       },
       "original": {

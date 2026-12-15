@@ -62,7 +62,19 @@ in {
                 recommendedProxySettings = true;
               };
               extraConfig = ''
-                client_max_body_size 10G;
+                # Allow large files (0 disables the size check completely)
+                client_max_body_size 0;
+
+                # Stream the upload directly to OpenCloud instead of buffering to Nginx's disk
+                proxy_request_buffering off;
+                proxy_buffering off;
+
+                # Prevent timeouts during long transfers
+                proxy_read_timeout 3600s;
+                proxy_send_timeout 3600s;
+
+                # Required for TUS resumable uploads and WebDAV headers
+                proxy_http_version 1.1;
               '';
             };
             "raspberry-pin.tail5dba31.ts.net" = {

@@ -181,8 +181,8 @@ in {
             "Mod+V" = "window-focus-switch-floating";
             "Mod+F" = "window-toggle-fullscreen";
             "Mod+Alt+V" = "window-toggle-floating";
-            "Mod+Alt+M" = "window-toggle-maximize";
-            "Mod+Alt+N" = "window-toggle-maximize-to-edges";
+            "Mod+M" = "window-toggle-maximize";
+            "Mod+Shift+N" = "window-toggle-maximize-to-edges";
             "Mod+C" = "window-center";
 
             "Mod+R" = "window-cycle-primary-extent";
