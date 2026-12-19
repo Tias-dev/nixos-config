@@ -63,7 +63,7 @@ in {
             users.groups.xray = {};
 
             systemd.services.xray = {
-              environment = {XRAY_LOCATION_ASSSET = xray-assets-path;};
+              environment = {XRAY_LOCATION_ASSET = xray-assets-path;};
               # ensure folder xray logs exists
               serviceConfig = {
                 LogsDirectory = "xray";

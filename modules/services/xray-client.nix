@@ -14,7 +14,7 @@ in {
       enable = true;
       settingsFile = config.sops.secrets.xray-client.path;
     };
-    systemd.services.xray.environment = {XRAY_LOCATION_ASSSET = xray-assets-path;};
+    systemd.services.xray.environment = {XRAY_LOCATION_ASSET = xray-assets-path;};
     networking = {
       proxy.default = proxy-addr;
       proxy.noProxy = "127.0.0.1,localhost";

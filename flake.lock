@@ -1207,12 +1207,12 @@
         "treefmt-nix": "treefmt-nix_9"
       },
       "locked": {
-        "lastModified": 1797253708,
+        "lastModified": 1797335405,
         "lfs": true,
-        "narHash": "sha256-s5M7wxTWjBo0U6uJUPIdXsXjU2vDJbSHg+W0iXgNX/I=",
+        "narHash": "sha256-ryLDaMQtypWCfhTpX/oQUEe+hjYp/v02iVt05+/JFrc=",
         "ref": "refs/heads/trunk",
-        "rev": "8e69a6d09d8e397146243c25b02abc7d55f947ad",
-        "revCount": 27,
+        "rev": "cb92d05968e0977260497e6dd3af53b34345cd97",
+        "revCount": 36,
         "type": "git",
         "url": "https://github.com/Tias-dev/frontend-labs.git"
       },
@@ -3046,11 +3046,11 @@
         "ost-toolkit": "ost-toolkit"
       },
       "locked": {
-        "lastModified": 1797253891,
-        "narHash": "sha256-6W/DCgThVkdRyiEUs+QBL8fE7DLTMipNmmk5XjiOT5A=",
+        "lastModified": 1797335433,
+        "narHash": "sha256-7hYEaXuTV69002rMIdCXWBK5MYF9ch9niRS32KzBoAI=",
         "owner": "Tias-dev",
         "repo": "tias-nixpkgs",
-        "rev": "dedad609633145841c0b11d30a16e24e4da81232",
+        "rev": "ecd4db4675263236c98feb07daa279ff3756bc4b",
         "type": "github"
       },
       "original": {
