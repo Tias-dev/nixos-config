@@ -131,34 +131,61 @@ in {
             in {
               # For all vhosts add paired vhost which will listen at 80 port, verifies acme certs and redirects to https xray port(443)
               # xray will fallback to original service after tls connection is set
-              virtualHosts =
-                lib.genAttrs
-                (map (name: "://${name}") originalVHostsNames)
-                (pairedName: let
-                  origName = lib.removePrefix "://" pairedName;
-                in {
-                  serverName = origName;
-                  listen = [
-                    {
-                      addr = "0.0.0.0";
-                      port = 80;
-                      ssl = false;
-                    }
-                    {
-                      addr = "[::0]";
-                      port = 80;
-                      ssl = false;
-                    }
-                  ];
-                  locations = {
-                    "/.well-known/acme-challenge" = {
-                      root = config.security.acme.certs.${domain}.webroot;
+              virtualHosts = lib.mkMerge [
+                (lib.genAttrs
+                  (map (name: "://${name}") originalVHostsNames)
+                  (pairedName: let
+                    origName = lib.removePrefix "://" pairedName;
+                  in {
+                    serverName = origName;
+                    listen = [
+                      {
+                        addr = "0.0.0.0";
+                        port = 80;
+                        ssl = false;
+                      }
+                      {
+                        addr = "[::0]";
+                        port = 80;
+                        ssl = false;
+                      }
+                    ];
+                    locations = {
+                      "/.well-known/acme-challenge" = {
+                        root = config.security.acme.certs.${domain}.webroot;
+                      };
+                      "/" = {
+                        return = "301 https://$host$request_uri";
+                      };
                     };
-                    "/" = {
-                      return = "301 https://$host$request_uri";
-                    };
-                  };
-                });
+                  }))
+                (lib.genAttrs
+                  (map (name: "h2://${name}") originalVHostsNames)
+                  (
+                    pairedName: let
+                      origName = lib.removePrefix "h2://" pairedName;
+                      origVHost = config.services.nginx.virtualHosts.${origName};
+                    in {
+                      serverName = origName;
+                      extraConfig = ''
+                        http2 on;
+                      '';
+                      listen = [
+                        {
+                          addr = "127.0.0.1";
+                          port = fallbackNginxPort + 1;
+                          ssl = false;
+                        }
+                        {
+                          addr = "[::1]";
+                          port = fallbackNginxPort + 1;
+                          ssl = false;
+                        }
+                      ];
+                      inherit (origVHost) locations;
+                    }
+                  ))
+              ];
             };
 
             xray-update-blocklists = {
@@ -174,17 +201,13 @@ in {
           options = {
             # Setup all vhosts to listen at 80 port for acme-challenges + redirecting to https
             services.nginx.virtualHosts = lib.mkOption {
-              type = lib.types.attrsOf (lib.types.submodule ({
-                name,
-                ...
-              }: {
-                config = lib.mkIf (!lib.hasPrefix "://" name) {
+              type = lib.types.attrsOf (lib.types.submodule ({name, ...}: {
+                config = lib.mkIf (!lib.hasPrefix "://" name && !lib.hasPrefix "h2://" name) {
                   # override only plain vhosts not extended pairs
                   # remove auto SSL and set listen ports to xray fallbacks
                   forceSSL = lib.mkForce false;
                   addSSL = lib.mkForce false;
                   enableACME = lib.mkForce false;
-
                   listen = lib.mkForce [
                     {
                       addr = "127.0.0.1"; # ipv4

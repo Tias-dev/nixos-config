@@ -122,8 +122,6 @@
                             "certificateFile": str(cert_file),
                             "keyFile": str(key_file),
                         }]
-                        if inbound.settings["fallbacks"][0]["dest"] != ${toString fallbackNginxPort}:
-                            raise RuntimeError(f"Inbound with tag {clients.tag} must have default fallback to ${toString fallbackNginxPort} port")
                         return
                 raise RuntimeError(f"inbound with next peer tag {clients.tag} not found!")
 

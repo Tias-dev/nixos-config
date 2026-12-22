@@ -65,10 +65,7 @@ in {
     (configurations-lib.personalRemoteNixosModule
       {
         inherit hostname domain;
-        module = {
-          config,
-          ...
-        }: {
+        module = {config, pkgs, ...}: {
           # setup xray secrets and service
           sops.secrets = {
             base-xray-config = {
@@ -90,6 +87,15 @@ in {
               restartUnits = ["xray.service" "xray-config-gen.service"];
             };
           };
+
+          # Sync renewed certificate to Raspberry Pi over Tailscale and reload RPi Nginx
+          security.acme.certs.${domain}.postRun = ''
+            ${pkgs.openssh}/bin/scp -o StrictHostKeyChecking=accept-new \
+              fullchain.pem key.pem root@100.102.47.79:/var/lib/certs/opencloud.tias-dev.tech/
+            ${pkgs.openssh}/bin/ssh -o StrictHostKeyChecking=accept-new \
+              root@100.102.47.79 "chown root:nginx /var/lib/certs/opencloud.tias-dev.tech/* && chmod 0640 /var/lib/certs/opencloud.tias-dev.tech/key.pem" # && systemctl reload nginx"
+          '';
+
           imports = [
             (mkXrayService {
               inherit domain;

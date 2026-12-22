@@ -16,7 +16,8 @@
           lib.sort builtins.lessThan
           (lib.filter
             (vhost:
-              (!(lib.hasPrefix "://" vhost))
+              (!(lib.hasPrefix "://" vhost) 
+              && !(lib.hasPrefix "h2://" vhost))
               && (vhost != "localhost"))
             (lib.attrNames config.services.nginx.virtualHosts));
       in [

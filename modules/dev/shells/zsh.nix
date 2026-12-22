@@ -17,13 +17,12 @@
         rev = "35df458f7d9478fa88c74af762dcd296cdfd485d";
         hash = "sha256-6UWmfFQ9JVyg653bPQCB5M4jJAJO+V85rU7zP4cs1VI";
       };
-      zsh-fzf-tab =
-        pkgs.fetchFromGitHub {
-            owner = "Aloxaf";
-            repo = "fzf-tab";
-            rev = "24105b15714bfec37989ed5c5b6e60f572253019";
-            hash = "sha256-YhTSu0P7mFlVx1zBvbT0jNstkamcZHhPYJHKMAHgyuM=";
-        };
+      zsh-fzf-tab = pkgs.fetchFromGitHub {
+        owner = "Aloxaf";
+        repo = "fzf-tab";
+        rev = "24105b15714bfec37989ed5c5b6e60f572253019";
+        hash = "sha256-YhTSu0P7mFlVx1zBvbT0jNstkamcZHhPYJHKMAHgyuM=";
+      };
     in {
       enable = true;
       enableCompletion = true;

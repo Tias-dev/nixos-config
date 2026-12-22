@@ -1,5 +1,6 @@
 {configurations-lib, ...}: let
   domain = "opencloud.tias-dev.tech";
+  certDir = "/var/lib/certs/${domain}";
 in {
   config =
     configurations-lib.personalRemoteNixosModule
@@ -10,18 +11,19 @@ in {
         pkgs,
         ...
       }: {
-        # add cosmic wm
         networking.firewall.allowedTCPPorts = [80 443];
-        services.desktopManager.cosmic.enable = true;
-        services.displayManager.cosmic-greeter.enable = true;
+        networking.hosts = {
+          "127.0.0.1" = [domain];
+          "::1" = [domain];
+        };
+
+        systemd.tmpfiles.rules = [
+          "d /var/lib/certs 0750 nginx nginx -"
+          "d ${certDir} 0750 nginx nginx -"
+        ];
         sops.secrets = {
           raspberrian-opencloud-admin-creds = {
             sopsFile = ../../../secrets/per-server/raspberry-pin/opencloud-admin-creds.env;
-            format = "dotenv";
-            key = "";
-          };
-          regru-creds = {
-            sopsFile = ../../../secrets/per-server/raspberry-pin/regru-creds.env;
             format = "dotenv";
             key = "";
           };
@@ -29,9 +31,9 @@ in {
         services.opencloud = {
           enable = true;
           package = pkgs.opencloud;
-          url = "https://raspberry-pin.tail5dba31.ts.net";
+          url = "https://${domain}";
           stateDir = "/mnt/storage/opencloud";
-          address = "127.0.0.1";
+          address = "0.0.0.0"; # all ifaces to be accessible over tailnet
           port = 9200;
           environmentFile = config.sops.secrets.raspberrian-opencloud-admin-creds.path;
           environment = {
@@ -39,15 +41,6 @@ in {
           };
         };
 
-        security.acme = {
-          acceptTerms = true;
-          defaults.email = "www.tias.dev@gmail.com";
-          certs.${domain} = {
-            dnsProvider = "reg.ru";
-            environmentFile = config.sops.secrets.regru-creds.path;
-            group = "nginx";
-          };
-        };
         services.nginx = {
           enable = true;
           recommendedProxySettings = true;
@@ -55,7 +48,8 @@ in {
           virtualHosts = {
             "${domain}" = {
               forceSSL = true;
-              useACMEHost = domain;
+              sslCertificate = "${certDir}/fullchain.pem";
+              sslCertificateKey = "${certDir}/key.pem";
               locations."/" = {
                 proxyPass = "http://127.0.0.1:9200";
                 proxyWebsockets = true;
@@ -76,18 +70,6 @@ in {
                 # Required for TUS resumable uploads and WebDAV headers
                 proxy_http_version 1.1;
               '';
-            };
-            "raspberry-pin.tail5dba31.ts.net" = {
-              forceSSL = true;
-              sslCertificate = "/var/lib/nginx/certs/raspberry-pin.tail5dba31.ts.net.crt";
-              sslCertificateKey = "/var/lib/nginx/certs/raspberry-pin.tail5dba31.ts.net.key";
-              locations."/" = {
-                proxyPass = "http://127.0.0.1:9200";
-                proxyWebsockets = true;
-                extraConfig = ''
-                  client_max_body_size 10G;
-                '';
-              };
             };
           };
         };

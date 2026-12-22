@@ -29,6 +29,7 @@
     "torrent"
     "documents"
     "matrix-client"
+    "opencloud-client"
     "rutranslit"
   ];
 in {

@@ -6,7 +6,11 @@
         extra-trusted-public-keys = ["noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="];
       };
     };
-    homeManager.umbriel = {config, lib, ...}: {
+    homeManager.umbriel = {
+      config,
+      lib,
+      ...
+    }: {
       imports = [
         inputs.noctalia.homeModules.default
         inputs.dank-calendar.homeModules.default
