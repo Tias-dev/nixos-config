@@ -80,6 +80,18 @@
         export KEYTIMEOUT=1
 
         source ${pkgs.zsh-vi-mode}/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+        function zvm_after_init() {
+          # Restore Alt+. in Insert mode
+          zvm_bindkey viins '\e.' insert-last-word
+
+          # Optional: Restore Alt+. in Normal mode (appending after cursor)
+          function append-last-word() {
+            (( ++CURSOR ))
+            zle insert-last-word
+          }
+          zle -N append-last-word
+          zvm_bindkey vicmd '\e.' append-last-word
+        }
 
         source ${zsh-fzf-search}/zsh-fzf-history-search.plugin.zsh
 
