@@ -8,6 +8,7 @@ in {
   config.flake.modules = {
     nixos.umbriel = {
       active-display-manager = "umbriel";
+      imports = [inputs.umbriel.nixosModules.default];
       programs.umbriel.enable = true;
     };
 
