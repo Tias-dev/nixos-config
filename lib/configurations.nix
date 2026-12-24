@@ -15,10 +15,10 @@
     addSelfModule ? true,
     modules ? [],
   }:
-    (map (module: config.flake.modules.${type}.${module} or {}) modules)
+    (map (module: config.flake.modules.${type}.${module} or (throw "No such ${type}.${module} module!")) modules)
     ++ (
       if addSelfModule
-      then [(config.flake.modules.${type}.${type} or {})]
+      then [(config.flake.modules.${type}.${type} or (throw "No such ${type}.${type} self module!"))]
       else []
     );
 
@@ -231,11 +231,8 @@ in rec {
       username,
       modules ? [],
     }: let
-      personaModuleName = getPersonalModuleName hostname;
-      totalModules = modules ++ [personaModuleName "rpi5" "sops"];
       cfg = mkRpi5 {
-        inherit username hostname flakeConfig;
-        modules = totalModules;
+        inherit username hostname flakeConfig modules;
       };
     in {
       flake = {
@@ -255,10 +252,8 @@ in rec {
         if domain != null
         then domain
         else hostname;
-      personaModuleName = getPersonalModuleName server-name;
       totalModules =
         modules
-        ++ [personaModuleName "remote-servers"]
         # basic admin setup
         ++ (
           if defaultAdminTools
