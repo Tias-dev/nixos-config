@@ -1,5 +1,5 @@
 {
-  config.flake.modules.homeManager.develop = {pkgs, ...}: {
-    home.packages = with pkgs; [python3];
+  config.flake.modules.nixos.python = {pkgs, ...}: {
+    environment.systemPackages = with pkgs; [python3];
   };
 }

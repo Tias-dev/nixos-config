@@ -1,5 +1,5 @@
 {
-  config.flake.modules.homeManager.develop = {
+  config.flake.modules.homeManager.navi = {
     config,
     lib,
     ...

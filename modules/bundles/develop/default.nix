@@ -1,6 +1,6 @@
 {
   flake.bundles.develop = {
-    nixos = ["zsh"];
-    homeManager = ["cLangs" "nix" "zsh"];
+    nixos = ["zsh" "python"];
+    homeManager = ["cLangs" "nix" "zsh" "direnv" "git" "navi" "neovim" "tmux" "tuxedo"];
   };
 }

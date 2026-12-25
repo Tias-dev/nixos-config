@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.develop = {
+  flake.modules.homeManager.git = {
     lib,
     config,
     ...
