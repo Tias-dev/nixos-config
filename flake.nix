@@ -3,7 +3,10 @@
   outputs = inputs:
     inputs.flake-parts.lib.mkFlake {
       inherit inputs;
-      specialArgs = {configurations-lib = import ./lib/configurations.nix {inherit inputs;};};
+      specialArgs = {
+        configurations-lib = import ./lib/configurations.nix {inherit inputs;};
+        resolve = import ./lib/hosts/resolve.nix;
+      };
     } (inputs.import-tree ./modules);
 
   inputs = {

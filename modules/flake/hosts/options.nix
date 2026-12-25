@@ -12,12 +12,7 @@
             type = types.enum ["nixpkgs" "raspberry-pi-5"];
             default = "nixpkgs";
           };
-          homeManager = mkOption {
-            type = types.submodule {
-              options.enable = mkEnableOption "home-manager embedded into this NixOS configuration";
-            };
-            default = {};
-          };
+          homeManager = mkEnableOption "home-manager embedded into this NixOS configuration";
         };
       });
       default = null;
