@@ -8,21 +8,25 @@
   inherit (config.flake) bundles modules hosts;
   collectClassModules = class: hostConfig: let
     stringModules = lib.lists.unique (
-      map (bundleName:
-        resolve {
-          name = bundleName;
-          inherit class bundles modules;
-        }
+      (lib.concatMap (
+          bundleName:
+            resolve {
+              name = bundleName;
+              inherit class bundles modules;
+            }
+        )
         hostConfig.modules.bundles)
-      ++ (lib.filter builtins.isString hostConfig.modules.${class})
+      ++ (lib.filter (name: builtins.isString name) hostConfig.modules.${class})
     );
-    deferredModules = lib.filter (module: !(builtins.isString module) hostConfig.modules.${class});
+    deferredModules = lib.filter (module: !(builtins.isString module)) hostConfig.modules.${class};
   in
     deferredModules
-    ++ (map (name: resolve {inherit name class bundles modules;}) stringModules)
+    ++ (lib.concatMap (name: resolve {inherit name class bundles modules;}) stringModules)
     ++ [hostConfig.config.${class}];
+  # badHosts = lib.mapAttrsToList (name: _: name) (lib.filterAttrs (_: hostConfig: hostConfig.nixos == null && hostConfig.homeManager == null && hostConfig.systemConfig == null) hosts);
 in {
   flake = {
+    inherit collectClassModules;
     nixosConfigurations = lib.mapAttrs (_: hostConfig: let
       specialArgs = {inherit (hostConfig) hostname username system;};
       constuctorFunc =
@@ -31,22 +35,19 @@ in {
         else if hostConfig.nixos.constructor == "raspberry-pi-5"
         then inputs.nixos-raspberrypi.lib.nixosSystem
         else throw "Undefined nixos constructor: ${hostConfig.nixos.constructor}";
-    in {
-      "${hostConfig.hostname}" = constuctorFunc {
+    in
+      constuctorFunc {
         inherit (hostConfig) system;
         modules =
           [
-            ({config, ...}: {
+            {
               _module.args =
                 specialArgs
                 // {
                   home-manager-standalone = false;
                   home-manager-enabled = hostConfig.nixos.homeManager;
                 };
-              images = lib.mkIf (hostConfig.nixos.constructor == "raspberry-pi-5") {
-                "${hostConfig.hostname}" = config.system.build.sdImage;
-              };
-            })
+            }
           ]
           ++ (collectClassModules "nixos" hostConfig)
           ++ (lib.optional hostConfig.nixos.homeManager {
@@ -55,8 +56,7 @@ in {
               [{_module.args = specialArgs;}]
               ++ (collectClassModules "homeManager" hostConfig);
           });
-      };
-    }) (lib.filterAttrs (_: hostConfig: hostConfig.nixos != null) hosts);
+      }) (lib.filterAttrs (_: hostConfig: hostConfig.nixos != null) hosts);
 
     images =
       lib.mapAttrs

@@ -9,5 +9,6 @@ in {
     inherit hostname;
     username = "default";
     defaultAdminTools = false;
+    modules = ["remote-servers"];
   };
 }

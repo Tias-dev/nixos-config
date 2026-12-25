@@ -76,7 +76,6 @@ in {
                 type = moduleList;
                 default = [];
               };
-              type = moduleList;
               systemManager = mkOption {
                 default = [];
               };

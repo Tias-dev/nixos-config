@@ -12,7 +12,6 @@ in {
         lib,
         pkgs,
         username,
-        domain ? null,
         ...
       }: {
         imports = [
@@ -45,7 +44,6 @@ in {
         services.resolved.enable = true;
         networking = {
           nameservers = ["8.8.8.8"];
-          inherit domain;
         };
         security.sudo.wheelNeedsPassword = false;
         nix.settings.trusted-users = ["root" "${username}"];

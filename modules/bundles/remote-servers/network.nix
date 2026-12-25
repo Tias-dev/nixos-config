@@ -1,11 +1,8 @@
 {
-  config.flake.modules.nixos.remote-servers-network = {domain, ...}: {
+  config.flake.modules.nixos.remote-servers-network = {
+    services.resolved.enable = true;
     networking = {
-      services.resolved.enable = true;
-      networking = {
-        nameservers = ["8.8.8.8"];
-        inherit domain;
-      };
+      nameservers = ["8.8.8.8"];
     };
   };
 }
