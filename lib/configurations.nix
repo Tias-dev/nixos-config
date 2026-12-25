@@ -231,8 +231,10 @@ in rec {
       username,
       modules ? [],
     }: let
+      personaModuleName = getPersonalModuleName hostname;
       cfg = mkRpi5 {
-        inherit username hostname flakeConfig modules;
+        inherit username hostname flakeConfig;
+        modules = modules ++ [personaModuleName "rpi5" "sops"];
       };
     in {
       flake = {

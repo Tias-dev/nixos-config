@@ -1,0 +1,7 @@
+{
+  flake.modules.homeManager.nix = {pkgs, ...}: {
+    home.packages = with pkgs; [
+      nix-output-monitor
+    ];
+  };
+}
