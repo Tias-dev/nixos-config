@@ -5,7 +5,7 @@
     services.xserver.enable = true;
   };
 
-  flake.modules.homeManager.desktop = {pkgs, ...}: {
+  flake.modules.homeManager.xwayland = {pkgs, ...}: {
     home.packages = with pkgs; [xwayland-satellite];
   };
 

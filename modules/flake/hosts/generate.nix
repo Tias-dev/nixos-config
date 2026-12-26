@@ -53,7 +53,7 @@ in {
           ++ (lib.optional hostConfig.nixos.homeManager {
             imports = [inputs.home-manager.nixosModules.home-manager];
             home-manager.users.${hostConfig.username}.imports =
-              [{_module.args = specialArgs;}]
+              [{_module.args = specialArgs // {home-manager-standalone = false;};}]
               ++ (collectClassModules "homeManager" hostConfig);
           });
       }) (lib.filterAttrs (_: hostConfig: hostConfig.nixos != null) hosts);

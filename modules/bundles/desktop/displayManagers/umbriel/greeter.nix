@@ -22,7 +22,7 @@
         };
         appearance = {
           wallpaper = {
-            path = "${../../../../docs/wallpaper.jpg}";
+            path = "${../../../../../docs/wallpaper.jpg}";
             fill_mode = "crop";
           };
         };

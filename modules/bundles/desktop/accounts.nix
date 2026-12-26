@@ -4,6 +4,6 @@
   };
 
   config.flake.modules.homeManager.account-logo = {
-    home.file.".face".source = ../../docs/account-image.png;
+    home.file.".face".source = ../../../docs/account-image.png;
   };
 }
