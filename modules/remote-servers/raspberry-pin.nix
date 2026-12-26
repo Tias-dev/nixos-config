@@ -22,6 +22,12 @@ in {
       constructor = "raspberry-pi-5";
     };
 
+    deploy = {
+      targetHost = "raspberry-pin";
+      sshUser = "raspberrian";
+      system = "aarch64-linux";
+    };
+
     config.nixos = {
       config,
       pkgs,

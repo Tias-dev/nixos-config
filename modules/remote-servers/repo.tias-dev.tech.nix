@@ -27,6 +27,13 @@ in {
     # No embedded home-manager: this is a minimal remote server.
     nixos = {};
 
+    deploy = {
+      targetHost = "repo.tias-dev.tech";
+      sshUser = "tias-dev";
+      sshPort = 10100;
+      confirmTimeout = 60;
+    };
+
     config.nixos = {
       config,
       pkgs,

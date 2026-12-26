@@ -34,6 +34,12 @@ in {
       homeManager = true;
     };
 
+    deploy = {
+      targetHost = "tias-dev.tech";
+      sshUser = "tias-dev";
+      sshPort = 10100;
+    };
+
     config = {
       homeManager = {system, ...}: {
         # light neovim without any lsp/formatter/treesitter binaries

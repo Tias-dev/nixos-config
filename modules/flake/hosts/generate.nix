@@ -6,6 +6,23 @@
   ...
 }: let
   inherit (config.flake) bundles modules hosts;
+
+  deployPkgs = lib.genAttrs ["x86_64-linux" "aarch64-linux"] (system: let
+    pkgs = import inputs.nixpkgs {inherit system;};
+  in
+    import inputs.nixpkgs {
+      inherit system;
+      overlays = [
+        inputs.deploy-rs.overlays.default
+        (final: prev: {
+          deploy-rs = {
+            inherit (pkgs) deploy-rs;
+            lib = prev.deploy-rs.lib;
+          };
+        })
+      ];
+    });
+
   collectClassModules = class: hostConfig: let
     # `resolve` returns leaf module names, expanding bundles without nesting.
     # Resolve strings first, then deduplicate names: module values are
@@ -100,8 +117,26 @@ in {
           }
     ) (lib.filterAttrs (_: hostConfig: hostConfig.systemManager != null) hosts);
 
-    # deploy.nodes = # TODO: deploy nodes
-    #   lib.mapAttrs' (_: hostConfig: {
-    #   });
+    deploy.nodes = lib.mapAttrs (key: hostConfig: let
+      deploymentSystem =
+        if hostConfig.deploy.system != null
+        then hostConfig.deploy.system
+        else hostConfig.system;
+    in
+      {
+        hostname = hostConfig.deploy.targetHost;
+        profiles.system = {
+          user = "root";
+          inherit (hostConfig.deploy) sshUser;
+          sshOpts = lib.optional (hostConfig.deploy.sshPort != 22) "-p ${toString hostConfig.deploy.sshPort}";
+          path =
+            deployPkgs.${deploymentSystem}.deploy-rs.lib.activate.nixos
+            config.flake.nixosConfigurations.${key};
+        };
+      }
+      // lib.optionalAttrs (hostConfig.deploy.confirmTimeout != null) {
+        inherit (hostConfig.deploy) confirmTimeout;
+      })
+    (lib.filterAttrs (_: hostConfig: hostConfig.nixos != null && hostConfig.deploy != null) hosts);
   };
 }
