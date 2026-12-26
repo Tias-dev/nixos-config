@@ -28,7 +28,7 @@
         settings = {
           wallpaper = {
             enabled = true;
-            default.path = lib.mkForce ../../../../docs/wallpaper.jpg;
+            default.path = lib.mkForce ../../../../../docs/wallpaper.jpg;
           };
           calendar = {
             enabled = true;
@@ -57,7 +57,7 @@
         };
       };
       sops.secrets.calendar-pass = {
-        sopsFile = ../../../../secrets/common-secrets.yaml;
+        sopsFile = ../../../../../secrets/common-secrets.yaml;
         format = "yaml";
         key = "calendar-plain-pass";
       };

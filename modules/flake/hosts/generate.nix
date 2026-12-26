@@ -7,7 +7,10 @@
 }: let
   inherit (config.flake) bundles modules hosts;
   collectClassModules = class: hostConfig: let
-    stringModules = lib.lists.unique (
+    # `resolve` returns leaf module names, expanding bundles without nesting.
+    # Resolve strings first, then deduplicate names: module values are
+    # functions and can't be compared with `lib.lists.unique`.
+    resolvedNames = lib.lists.unique (
       (lib.concatMap (
           bundleName:
             resolve {
@@ -16,17 +19,22 @@
             }
         )
         hostConfig.modules.bundles)
-      ++ (lib.filter (name: builtins.isString name) hostConfig.modules.${class})
+      ++ (lib.concatMap
+        (name: resolve {inherit name class bundles modules;})
+        (lib.filter (name: builtins.isString name) hostConfig.modules.${class}))
     );
     deferredModules = lib.filter (module: !(builtins.isString module)) hostConfig.modules.${class};
   in
     deferredModules
-    ++ (lib.concatMap (name: resolve {inherit name class bundles modules;}) stringModules)
+    ++ (map (name: modules.${class}.${name}) resolvedNames)
     ++ [hostConfig.config.${class}];
   # badHosts = lib.mapAttrsToList (name: _: name) (lib.filterAttrs (_: hostConfig: hostConfig.nixos == null && hostConfig.homeManager == null && hostConfig.systemConfig == null) hosts);
 in {
   flake = {
     inherit collectClassModules;
+    # Global feed: every host's public keys are published as `flake.ssh-keys`.
+    ssh-keys = lib.concatMap (hostConfig: hostConfig.sshKeys) (lib.attrValues hosts);
+
     nixosConfigurations = lib.mapAttrs (_: hostConfig: let
       specialArgs = {inherit (hostConfig) hostname username system;};
       constuctorFunc =
@@ -61,7 +69,7 @@ in {
     images =
       lib.mapAttrs
       (name: _: config.flake.nixosConfigurations.${name}.config.system.build.sdImage)
-      (lib.filterAttrs (_: hostConfig: hostConfig.nixos != null && hostConfig.nixos.generator == "raspberry-pi-5"));
+      (lib.filterAttrs (_: hostConfig: hostConfig.nixos != null && hostConfig.nixos.constructor == "raspberry-pi-5") hosts);
 
     homeConfigurations = lib.mapAttrs (
       _: hostConfig: let

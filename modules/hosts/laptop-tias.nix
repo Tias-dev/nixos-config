@@ -19,13 +19,18 @@ in {
         "sops"
         "xray-client"
         "docker"
+        "rutranslit"
         inputs.disko.nixosModules.disko
       ];
-      homeManager = ["umbriel" "deploy" "zsh" "neovim" "kitty" "alacritty" "config-merge" "browser" "recording" "torrent" "documents" "matrix-client" "opencloud-client"];
+      homeManager = ["umbriel" "deploy" "zsh" "neovim" "kitty" "alacritty" "config-merge" "browser" "recording" "torrent" "documents" "matrix-client" "opencloud-client" "rutranslit"];
     };
     nixos = {
       homeManager = true;
     };
+
+    sshKeys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICx5NtGFqXj14jHKzORv2h7ugdDocSwOc7QaznKSDnn9 tias@laptop-tias"
+    ];
 
     config = {
       homeManager = {system, ...}: {
@@ -36,10 +41,26 @@ in {
             preset = "umbriel";
           };
         };
+
+        desktop = {
+          primary-monitor = {
+            name = "AU Optronics 0xE0B2 Unknown";
+            mode = {
+              width = 1920;
+              height = 1080;
+              refresh = 165.0;
+            };
+            extraNiriSettings = {
+              scale = 1;
+            };
+          };
+          secondary-monitor-name = "HDMI-A-2";
+        };
       };
       nixos = {
         config,
         lib,
+        username,
         ...
       }: {
         options.swap-size = lib.mkOption {
@@ -55,6 +76,9 @@ in {
           (mkTailscaleService {})
         ];
         config = {
+          # to be able to upload arduino brains over /dev/tty<some> port
+          users.users.${username}.extraGroups = ["dialout"];
+
           # nvidia prime graphics
           hardware.graphics.enable = true;
 
@@ -83,7 +107,7 @@ in {
           };
 
           sops.secrets.tias-dev-email-pass = {
-            sopsFile = ../../../secrets/forgejo/secrets.yaml;
+            sopsFile = ../../secrets/forgejo/secrets.yaml;
             key = "mail-password";
             format = "yaml";
             owner = "tias";

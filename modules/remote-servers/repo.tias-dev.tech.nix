@@ -1,0 +1,130 @@
+{config, ...}: let
+  inherit
+    (config.flake.lib)
+    mkForgejoModule
+    mkJellyfinService
+    mkMonitoringModule
+    mkStaticNetworkAddressModule
+    mkTailscaleService
+    mkXrayService
+    ;
+
+  hostname = "repo-tias-dev-tech";
+  domain = "repo.tias-dev.tech";
+  email = "www.tias.dev@gmail.ru";
+  redirect-domain = "opencloud.tias-dev.tech";
+  redirect-ip = "100.102.47.79";
+in {
+  flake.hosts."repo.tias-dev.tech" = {
+    inherit hostname;
+    username = "tias-dev";
+
+    modules = {
+      bundles = ["base" "remote-servers"];
+      nixos = ["nginx"];
+    };
+
+    # No embedded home-manager: this is a minimal remote server.
+    nixos = {};
+
+    config.nixos = {
+      config,
+      pkgs,
+      ...
+    }: {
+      networking.domain = domain;
+      disko.devices.disk.disk1.device = "/dev/sda";
+
+      imports = [
+        (mkStaticNetworkAddressModule {
+          address = "130.49.172.25";
+          gateway = "130.49.172.1";
+          interface = "enp1s0";
+        })
+        (mkForgejoModule {
+          inherit domain;
+          disableRegistration = true;
+          addDefaultRunner = false;
+          opensshPort = 10100;
+        })
+        (mkMonitoringModule {
+          domain = "monitoring.repo.tias-dev.tech";
+          adminEmail = email;
+        })
+        (mkTailscaleService {})
+        (mkJellyfinService {
+          domain = "jellyfin.tias-dev.tech";
+        })
+
+        # setup xray secrets and service
+        {
+          sops.secrets = {
+            base-xray-config = {
+              sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/peer.yaml;
+              key = "";
+              format = "yaml";
+              restartUnits = ["xray.service" "xray-config-gen.service"];
+            };
+            clients-config = {
+              sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/clients.yaml;
+              key = "";
+              format = "yaml";
+              restartUnits = ["xray.service" "xray-config-gen.service"];
+            };
+            next-peer-config = {
+              sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/next-peer.yaml;
+              key = "";
+              format = "yaml";
+              restartUnits = ["xray.service" "xray-config-gen.service"];
+            };
+          };
+        }
+        (mkXrayService {
+          inherit domain;
+          mode = "peer";
+          baseConfig = config.sops.secrets.base-xray-config.path;
+          clientsConfig = config.sops.secrets.clients-config.path;
+          nextPeerConfig = config.sops.secrets.next-peer-config.path;
+        })
+      ];
+
+      security.acme.acceptTerms = true;
+      security.acme.defaults.email = email;
+      networking.firewall.allowedTCPPorts = [80 443];
+
+      # Sync renewed certificate to Raspberry Pi over Tailscale and reload RPi Nginx
+      security.acme.certs.${domain}.postRun = ''
+        ${pkgs.openssh}/bin/scp -o StrictHostKeyChecking=accept-new \
+          fullchain.pem key.pem root@100.102.47.79:/var/lib/certs/opencloud.tias-dev.tech/
+        ${pkgs.openssh}/bin/ssh -o StrictHostKeyChecking=accept-new \
+          root@100.102.47.79 "chown root:nginx /var/lib/certs/opencloud.tias-dev.tech/* && chmod 0640 /var/lib/certs/opencloud.tias-dev.tech/key.pem" # && systemctl reload nginx
+      '';
+
+      # opencloud redirect hosted on this server, proxied to the Raspberry Pi
+      nginx-vhosts = [redirect-domain];
+      services.nginx.virtualHosts.${redirect-domain} = {
+        enableACME = true;
+        forceSSL = true;
+
+        locations."/" = {
+          proxyPass = "http://${redirect-ip}:9200";
+          proxyWebsockets = true;
+          recommendedProxySettings = false;
+          extraConfig = ''
+            # Critical for OpenCloud large file uploads
+            client_max_body_size 0;
+            proxy_request_buffering off;
+            proxy_buffering off;
+
+            # Forward original client details
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+            proxy_set_header X-Forwarded-Proto https; # force https header
+          '';
+        };
+      };
+    };
+  };
+}
