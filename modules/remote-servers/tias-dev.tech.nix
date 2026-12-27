@@ -56,6 +56,13 @@ in {
         networking.domain = domain;
         disko.devices.disk.disk1.device = "/dev/sda";
 
+        sops.secrets.ntfy-spec = {
+          sopsFile = ../../secrets/per-server/tias-dev.tech/ntfy-spec.json;
+          format = "json";
+          key = "";
+          restartUnits = ["ntfy-sh.service"];
+        };
+
         imports = [
           (mkStaticNetworkAddressModule {
             address = "178.208.81.239";
@@ -87,6 +94,7 @@ in {
           })
           (mkNtfyService {
             enableUnifiedPush = true;
+            ntfy-spec-path = config.sops.secrets.ntfy-spec.path;
           })
           (mkPostgRESTModule {
             port = 3007;

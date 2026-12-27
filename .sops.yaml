@@ -65,3 +65,8 @@ creation_rules:
       - age:
           - *laptop-tias
           - *raspberry-pin
+  - path_regex: secrets/per-server/tias-dev.tech/.*
+    key_groups:
+      - age:
+          - *laptop-tias
+          - *tias-dev-tech

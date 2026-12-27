@@ -3,8 +3,10 @@
     mkNtfyService = {
       port ? 2586,
       enableUnifiedPush ? true,
+      ntfy-spec-path ? null,
     }: {
       config,
+      pkgs,
       lib,
       ...
     }: {
@@ -46,44 +48,32 @@
       };
 
       # service to create admin, notifier and notify-forwarder users
-      systemd.services.ntfy-sh.postStart = let
-        ntfy-bin = "${config.services.ntfy-sh.package}/bin/ntfy";
-      in
-        /*
-        bash
-        */
-        ''
-          NTFY_PASSWORD="$(cat ${config.sops.secrets.ntfy-admin-pass.path})" ${ntfy-bin} user add admin || true
-          NTFY_PASSWORD="$(cat ${config.sops.secrets.ntfy-notifier-pass.path})" ${ntfy-bin} user add notifier || true
-          NTFY_PASSWORD="$(cat ${config.sops.secrets.ntfy-notify-forwarder-pass.path})" ${ntfy-bin} user add notify-forwarder || true
-          # sync passwords if users already exists
-          NTFY_PASSWORD="$(cat ${config.sops.secrets.ntfy-admin-pass.path})" ${ntfy-bin} user change-pass admin || true
-          NTFY_PASSWORD="$(cat ${config.sops.secrets.ntfy-notifier-pass.path})" ${ntfy-bin} user change-pass notifier || true
-          NTFY_PASSWORD="$(cat ${config.sops.secrets.ntfy-notify-forwarder-pass.path})" ${ntfy-bin} user change-pass notify-forwarder || true
+      systemd.services.ntfy-sh = lib.mkIf (ntfy-spec-path != null) {
+        serviceConfig.LoadCredential = ["spec.json:${ntfy-spec-path}"];
+        path = [pkgs.jq config.services.ntfy-sh.package];
+        postStart =
+          /*
+          bash
+          */
+          ''
+            SPEC_FILE="$CREDENTIALS_DIRECTORY/spec.json"
+            jq -c '.users.[]' "$SPEC_FILE" | while read -r user_spec; do
+              username=$(echo "$user_spec" | jq -r '.username')
+              password=$(echo "$user_spec" | jq -r '.password')
+              role=$(echo "$user_spec" | jq -r '.role')
+              NTFY_PASSWORD="$password" ntfy user add --role="$role" "$username" || {
+                NTFY_PASSWORD="$password" ntfy user change-pass "$username" || true
+                ntfy user change-role "$username" "$role" || true
+              }
+            done
+            jq -c '.access.[]' "$SPEC_FILE" | while read access_spec; do
+              username=$(echo "$access_spec" | jq -r '.username')
+              pattern=$(echo "$access_spec" | jq -r '.pattern')
+              access_type=$(echo "$access_spec" | jq -r '."access-type"')
 
-          ${ntfy-bin} user change-role admin admin || true
-
-          ${ntfy-bin} access notifier 'notify-*' write-only || true
-          ${ntfy-bin} access notify-forwarder 'notify-*' read-only || true
-        '';
-
-      # secret specs
-      sops.secrets = {
-        ntfy-admin-pass = {
-          sopsFile = ../../secrets/ntfy/secrets.yaml;
-          format = "yaml";
-          key = "admin-password";
-        };
-        ntfy-notifier-pass = {
-          sopsFile = ../../secrets/ntfy/secrets.yaml;
-          format = "yaml";
-          key = "notifier-password";
-        };
-        ntfy-notify-forwarder-pass = {
-          sopsFile = ../../secrets/ntfy/secrets.yaml;
-          format = "yaml";
-          key = "notify-forwarder-password";
-        };
+              ntfy access "$username" "$pattern" "$access_type" || true
+            done
+          '';
       };
     };
   };
