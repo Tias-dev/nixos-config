@@ -26,7 +26,6 @@ in {
       bundles = ["base" "remote-servers" "admin-tools"];
       nixos = [
         "sops"
-        "docker"
         "nginx"
         "postgresql"
         "services-radicale"
@@ -53,11 +52,7 @@ in {
         };
       };
 
-      nixos = {
-        config,
-        system,
-        ...
-      }: {
+      nixos = {config, ...}: {
         networking.domain = domain;
         disko.devices.disk.disk1.device = "/dev/sda";
 
@@ -86,12 +81,6 @@ in {
             key = "mail-password";
             owner = "forgejo";
           };
-          forgejo-runner-token = {
-            sopsFile = ../../secrets/forgejo/secrets.yaml;
-            format = "yaml";
-            key = "runner-token";
-            owner = "forgejo";
-          };
         };
 
         my.radicale.users-htpass-path = config.sops.secrets.radicale-users-htpass.path;
@@ -103,15 +92,6 @@ in {
         my.forgejo = {
           domain = "git.tias-dev.tech";
           registration.enable = false;
-          defaultRunner = {
-            enable = true;
-            extraPackages = with inputs.tias-nixpkgs.packages.${system}; [
-              ost-toolkit
-              VTM
-              YAD-Studio
-            ];
-            token-path = config.sops.secrets.forgejo-runner-token.path;
-          };
           mailer = {
             enable = true;
             email = email;
@@ -143,6 +123,7 @@ in {
           })
           (mkPostgRESTModule {
             port = 3007;
+            host = "0.0.0.0";
             extraSqlInitScriptPath = ./tias-dev.tech-init.sql;
           })
           (mkWebDavService {})

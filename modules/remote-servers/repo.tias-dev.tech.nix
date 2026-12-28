@@ -1,4 +1,8 @@
-{config, ...}: let
+{
+  config,
+  inputs,
+  ...
+}: let
   inherit
     (config.flake.lib)
     mkMonitoringModule
@@ -21,7 +25,7 @@ in {
       bundles = ["base" "remote-servers"];
       nixos = [
         "nginx"
-        "services-jellyfin"
+        "docker"
         "services-forgejo"
       ];
     };
@@ -39,6 +43,7 @@ in {
     config.nixos = {
       config,
       pkgs,
+      system,
       ...
     }: {
       networking.domain = domain;
@@ -71,9 +76,14 @@ in {
           key = "admin-password";
           owner = "forgejo";
         };
+        forgejo-runner-token = {
+          sopsFile = ../../secrets/forgejo/secrets.yaml;
+          format = "yaml";
+          key = "runner-token";
+          owner = "forgejo";
+        };
       };
 
-      my.jellyfin.domain = "jellyfin.tias-dev.tech";
       my.forgejo = {
         domain = "repo.tias-dev.tech";
         registration.enable = false;
@@ -81,6 +91,16 @@ in {
           enable = true;
           login = "Tias";
           password-file-path = config.sops.secrets.forgejo-admin-password.path;
+        };
+        defaultRunner = {
+          enable = true;
+          extraPackages = with inputs.tias-nixpkgs.packages.${system}; [
+            ost-toolkit
+            VTM
+            YAD-Studio
+          ];
+          token-path = config.sops.secrets.forgejo-runner-token.path;
+          connection-url = "https://git.tias-dev.tech";
         };
       };
 

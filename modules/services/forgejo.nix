@@ -30,6 +30,11 @@
           type = types.str;
           description = "path to forgejo token used to connect to forgejo instance";
         };
+        connection-url = mkOption {
+          type = types.str;
+          description = "url of forgejo instance to connect to";
+          default = "https://${my-cfg.domain}";
+        };
       };
       mailer = {
         enable = lib.mkEnableOption "Mailer for sending emails";
@@ -150,7 +155,7 @@
               "native:host"
             ];
             server.connections.default = {
-              url = "https://${my-cfg.domain}";
+              url = my-cfg.defaultRunner.connection-url;
               uuid = "4d255629-6208-4a02-a637-25aa7ae34924";
               token_url = "file:/run/credentials/forgejo-runner-${instance-name}.service/runner-token";
             };
