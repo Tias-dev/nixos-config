@@ -11,7 +11,6 @@
     mkMonitoringModule
     mkNtfyService
     mkPostgRESTModule
-    mkRadicaleService
     mkStaticNetworkAddressModule
     mkTailscaleService
     mkWebDavService
@@ -27,7 +26,13 @@ in {
 
     modules = {
       bundles = ["base" "remote-servers" "admin-tools"];
-      nixos = ["sops" "docker" "nginx" "postgresql"];
+      nixos = [
+        "sops"
+        "docker"
+        "nginx"
+        "postgresql"
+        "services-radicale"
+      ];
     };
 
     nixos = {
@@ -62,6 +67,13 @@ in {
           key = "";
           restartUnits = ["ntfy-sh.service"];
         };
+        sops.secrets.users-htpass = {
+          sopsFile = ../../secrets/radicale/users.htpass;
+          owner = config.services.radicale.user;
+          key = "data";
+        };
+
+        my.radicale.users-htpass-path = config.sops.secrets.users-htpass.path;
 
         imports = [
           (mkStaticNetworkAddressModule {
@@ -100,7 +112,6 @@ in {
             port = 3007;
             extraSqlInitScriptPath = ./tias-dev.tech-init.sql;
           })
-          (mkRadicaleService {})
           (mkWebDavService {})
           (mkTailscaleService {})
           {
