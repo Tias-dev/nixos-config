@@ -32,6 +32,7 @@ in {
         "nginx"
         "postgresql"
         "services-radicale"
+        "services-ntfy-sh"
       ];
     };
 
@@ -67,13 +68,17 @@ in {
           key = "";
           restartUnits = ["ntfy-sh.service"];
         };
-        sops.secrets.users-htpass = {
+        sops.secrets.radicale-users-htpass = {
           sopsFile = ../../secrets/radicale/users.htpass;
           owner = config.services.radicale.user;
           key = "data";
         };
 
-        my.radicale.users-htpass-path = config.sops.secrets.users-htpass.path;
+        my.radicale.users-htpass-path = config.sops.secrets.radicale-users-htpass.path;
+        my.ntfy-sh = {
+          unifiedPush.enable = true;
+          ntfy-spec-path = config.sops.secrets.ntfy-spec.path;
+        };
 
         imports = [
           (mkStaticNetworkAddressModule {
@@ -103,10 +108,6 @@ in {
           (mkGrafanaNtfyForwarder {
             ntfyFqdn = "ntfy.${config.networking.domain}";
             ntfyTopic = "notify-grafana";
-          })
-          (mkNtfyService {
-            enableUnifiedPush = true;
-            ntfy-spec-path = config.sops.secrets.ntfy-spec.path;
           })
           (mkPostgRESTModule {
             port = 3007;

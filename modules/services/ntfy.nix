@@ -1,15 +1,30 @@
 {
-  config.flake.lib = {
-    mkNtfyService = {
-      port ? 2586,
-      enableUnifiedPush ? true,
-      ntfy-spec-path ? null,
-    }: {
-      config,
-      pkgs,
-      lib,
-      ...
-    }: {
+  config.flake.modules.nixos.services-ntfy-sh = {
+    config,
+    pkgs,
+    lib,
+    ...
+  }: {
+    options.my.ntfy-sh = {
+      port = lib.mkOption {
+        type = lib.types.port;
+        default = 2586;
+      };
+      unifiedPush.enable = lib.mkEnableOption "Unified push for notifications";
+      ntfy-spec-path = lib.mkOption {
+        type = lib.types.str;
+        description = "Path to users and access spec(json format)";
+      };
+      subdomain = lib.mkOption {
+        type = lib.types.str;
+        default = "ntfy";
+      };
+    };
+    config = let
+      cfg = config.my.ntfy-sh;
+    in {
+      my.ntfy-sh.unifiedPush.enable = lib.mkDefault true;
+
       assertions = [
         {
           assertion = config.networking.domain != null;
@@ -20,36 +35,35 @@
           message = "Expected nginx to be enabled but it is not";
         }
       ];
+
       services.ntfy-sh = {
         enable = true;
         settings = {
           base-url = "https://ntfy.${config.networking.domain}";
-          listen-http = ":${toString port}";
+          listen-http = ":${toString cfg.port}";
           behind-proxy = true;
           auth-file = "/var/lib/ntfy-sh/user.db";
           auth-default-access = "deny-all";
           enable-signup = false;
 
-          auth-access = lib.mkIf enableUnifiedPush [
+          auth-access = lib.mkIf cfg.unifiedPush.enable [
             "*:up*:write-only"
           ];
         };
       };
-      nginx-vhosts = ["ntfy.${config.networking.domain}"];
-      services.nginx.virtualHosts = {
-        "ntfy.${config.networking.domain}" = {
-          forceSSL = true;
-          enableACME = true;
-          locations."/" = {
-            proxyPass = "http://localhost:${toString port}";
-            proxyWebsockets = true; # Required for ntfy streaming
-          };
+      nginx-vhosts = ["${cfg.subdomain}.${config.networking.domain}"];
+      services.nginx.virtualHosts."${cfg.subdomain}.${config.networking.domain}" = {
+        forceSSL = true;
+        enableACME = true;
+        locations."/" = {
+          proxyPass = "http://localhost:${toString cfg.port}";
+          proxyWebsockets = true; # Required for ntfy streaming
         };
       };
 
       # service to create admin, notifier and notify-forwarder users
-      systemd.services.ntfy-sh = lib.mkIf (ntfy-spec-path != null) {
-        serviceConfig.LoadCredential = ["spec.json:${ntfy-spec-path}"];
+      systemd.services.ntfy-sh = lib.mkIf (cfg.ntfy-spec-path != null) {
+        serviceConfig.LoadCredential = ["spec.json:${cfg.ntfy-spec-path}"];
         path = [pkgs.jq config.services.ntfy-sh.package];
         postStart =
           /*

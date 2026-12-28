@@ -4,3 +4,4 @@ x 2026-12-08 2026-11-19 Add xray-server feature to map all nginx virtualhosts in
 x 2026-12-13 2026-12-08 Add automatically ip route and rules for xray(1 table, 2 rules)
 x 2026-12-13 2026-12-08 set greeter to auto login when under LUKS
 x 2026-12-13 2026-12-09 play with plymouth lusk screen
+2026-12-28 add check for duplicating subdomains

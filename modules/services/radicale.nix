@@ -4,20 +4,18 @@
     lib,
     ...
   }: {
-    options.my = {
-      radicale = {
-        port = lib.mkOption {
-          type = lib.types.port;
-          default = 5232;
-        };
-        subdomain = lib.mkOption {
-          type = lib.types.str;
-          default = "calendar";
-        };
-        users-htpass-path = lib.mkOption {
-          type = lib.types.str;
-          description = "path to file with users data(htpasswd format)";
-        };
+    options.my.radicale = {
+      port = lib.mkOption {
+        type = lib.types.port;
+        default = 5232;
+      };
+      subdomain = lib.mkOption {
+        type = lib.types.str;
+        default = "calendar";
+      };
+      users-htpass-path = lib.mkOption {
+        type = lib.types.str;
+        description = "path to file with users data(htpasswd format)";
       };
     };
     config = let
