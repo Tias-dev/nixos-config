@@ -21,7 +21,10 @@ in {
 
     modules = {
       bundles = ["base" "remote-servers"];
-      nixos = ["nginx"];
+      nixos = [
+        "nginx"
+        "services-jellyfin"
+      ];
     };
 
     # No embedded home-manager: this is a minimal remote server.
@@ -42,6 +45,28 @@ in {
       networking.domain = domain;
       disko.devices.disk.disk1.device = "/dev/sda";
 
+      sops.secrets = {
+        base-xray-config = {
+          sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/peer.yaml;
+          key = "";
+          format = "yaml";
+          restartUnits = ["xray.service" "xray-config-gen.service"];
+        };
+        clients-config = {
+          sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/clients.yaml;
+          key = "";
+          format = "yaml";
+          restartUnits = ["xray.service" "xray-config-gen.service"];
+        };
+        next-peer-config = {
+          sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/next-peer.yaml;
+          key = "";
+          format = "yaml";
+          restartUnits = ["xray.service" "xray-config-gen.service"];
+        };
+      };
+      my.jellyfin.domain = "jellyfin.tias-dev.tech";
+
       imports = [
         (mkStaticNetworkAddressModule {
           address = "130.49.172.25";
@@ -59,33 +84,7 @@ in {
           adminEmail = email;
         })
         (mkTailscaleService {})
-        (mkJellyfinService {
-          domain = "jellyfin.tias-dev.tech";
-        })
 
-        # setup xray secrets and service
-        {
-          sops.secrets = {
-            base-xray-config = {
-              sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/peer.yaml;
-              key = "";
-              format = "yaml";
-              restartUnits = ["xray.service" "xray-config-gen.service"];
-            };
-            clients-config = {
-              sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/clients.yaml;
-              key = "";
-              format = "yaml";
-              restartUnits = ["xray.service" "xray-config-gen.service"];
-            };
-            next-peer-config = {
-              sopsFile = ../../secrets/xray/per-server/repo.tias-dev.tech/next-peer.yaml;
-              key = "";
-              format = "yaml";
-              restartUnits = ["xray.service" "xray-config-gen.service"];
-            };
-          };
-        }
         (mkXrayService {
           inherit domain;
           mode = "peer";
