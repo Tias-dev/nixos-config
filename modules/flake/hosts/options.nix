@@ -25,6 +25,52 @@
       type = types.nullOr (types.submodule {options = {};});
       default = null;
     };
+    openwrt = mkOption {
+      type = types.nullOr (types.submodule {
+        options = {
+          target = mkOption {
+            type = types.str;
+            description = "OpenWrt target, e.g. mediatek/filogic.";
+          };
+          profile = mkOption {
+            type = types.str;
+            description = "OpenWrt profile name, e.g. cudy_tr3000-v1.";
+          };
+          version = mkOption {
+            type = types.str;
+            default = "25.12.7";
+            description = "OpenWrt release used by the ImageBuilder.";
+          };
+          packages = mkOption {
+            type = types.listOf types.str;
+            default = [];
+            description = "Extra packages passed to the ImageBuilder.";
+          };
+          disabledServices = mkOption {
+            type = types.listOf types.str;
+            default = [];
+            description = "Services disabled by the ImageBuilder.";
+          };
+          deploy = mkOption {
+            type = types.nullOr (types.submodule {
+              options = {
+                targetHost = mkOption {type = types.str;};
+                sshUser = mkOption {
+                  type = types.str;
+                  default = "root";
+                };
+                sshPort = mkOption {
+                  type = types.port;
+                  default = 22;
+                };
+              };
+            });
+            default = null;
+          };
+        };
+      });
+      default = null;
+    };
   };
 in {
   options.flake.bundles = mkOption {
@@ -99,6 +145,10 @@ in {
                 type = types.deferredModule;
                 default = {};
               };
+              openwrt = mkOption {
+                type = types.deferredModule;
+                default = {};
+              };
             };
           };
           default = {};
@@ -112,6 +162,7 @@ in {
         nixos = targets.nixos;
         homeManager = targets.homeManager;
         systemManager = targets.systemManager;
+        openwrt = targets.openwrt;
 
         deploy = mkOption {
           type = types.nullOr (types.submodule {

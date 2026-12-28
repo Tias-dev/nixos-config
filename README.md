@@ -6,6 +6,9 @@ Configs for concrete hosts placed at `./modules/hosts/`
 
 Configs for my servers placed at `./modules/remote-servers/`
 
+OpenWrt router (image build, deploy, placeholders): see
+[`docs/openwrt.md`](docs/openwrt.md).
+
 ## How to setup desktop on not NixOS linux
 
 Best way is to setup WM via your distro package manager if possible, if not -- use instructions below:
