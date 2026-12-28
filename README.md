@@ -8,6 +8,8 @@ Configs for my servers placed at `./modules/remote-servers/`
 
 ## How to setup desktop on not NixOS linux
 
+Best way is to setup WM via your distro package manager if possible, if not -- use instructions below:
+
 For correctly work on niri compositor you need to make following changes in your system by hand:
 
 1. Change `/etc/environment` in order to preserve PATH env: `PATH=...:...:...` -> `PATH=$PATH:...:...:...`
