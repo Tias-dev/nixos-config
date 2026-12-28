@@ -1,8 +1,6 @@
 {config, ...}: let
   inherit
     (config.flake.lib)
-    mkForgejoModule
-    mkJellyfinService
     mkMonitoringModule
     mkStaticNetworkAddressModule
     mkTailscaleService
@@ -24,6 +22,7 @@ in {
       nixos = [
         "nginx"
         "services-jellyfin"
+        "services-forgejo"
       ];
     };
 
@@ -65,19 +64,31 @@ in {
           restartUnits = ["xray.service" "xray-config-gen.service"];
         };
       };
+      sops.secrets = {
+        forgejo-admin-password = {
+          sopsFile = ../../secrets/forgejo/secrets.yaml;
+          format = "yaml";
+          key = "admin-password";
+          owner = "forgejo";
+        };
+      };
+
       my.jellyfin.domain = "jellyfin.tias-dev.tech";
+      my.forgejo = {
+        domain = "repo.tias-dev.tech";
+        registration.enable = false;
+        admin = {
+          enable = true;
+          login = "Tias";
+          password-file-path = config.sops.secrets.forgejo-admin-password.path;
+        };
+      };
 
       imports = [
         (mkStaticNetworkAddressModule {
           address = "130.49.172.25";
           gateway = "130.49.172.1";
           interface = "enp1s0";
-        })
-        (mkForgejoModule {
-          inherit domain;
-          disableRegistration = true;
-          addDefaultRunner = false;
-          opensshPort = 10100;
         })
         (mkMonitoringModule {
           domain = "monitoring.repo.tias-dev.tech";

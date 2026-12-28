@@ -5,11 +5,9 @@
 }: let
   inherit
     (config.flake.lib)
-    mkForgejoModule
     mkGrafanaNtfyForwarder
     mkMatrixServer
     mkMonitoringModule
-    mkNtfyService
     mkPostgRESTModule
     mkStaticNetworkAddressModule
     mkTailscaleService
@@ -33,6 +31,7 @@ in {
         "postgresql"
         "services-radicale"
         "services-ntfy-sh"
+        "services-forgejo"
       ];
     };
 
@@ -74,10 +73,55 @@ in {
           key = "data";
         };
 
+        sops.secrets = {
+          forgejo-admin-password = {
+            sopsFile = ../../secrets/forgejo/secrets.yaml;
+            format = "yaml";
+            key = "admin-password";
+            owner = "forgejo";
+          };
+          forgejo-mail-password = {
+            sopsFile = ../../secrets/forgejo/secrets.yaml;
+            format = "yaml";
+            key = "mail-password";
+            owner = "forgejo";
+          };
+          forgejo-runner-token = {
+            sopsFile = ../../secrets/forgejo/secrets.yaml;
+            format = "yaml";
+            key = "runner-token";
+            owner = "forgejo";
+          };
+        };
+
         my.radicale.users-htpass-path = config.sops.secrets.radicale-users-htpass.path;
         my.ntfy-sh = {
           unifiedPush.enable = true;
           ntfy-spec-path = config.sops.secrets.ntfy-spec.path;
+        };
+
+        my.forgejo = {
+          domain = "git.tias-dev.tech";
+          registration.enable = false;
+          defaultRunner = {
+            enable = true;
+            extraPackages = with inputs.tias-nixpkgs.packages.${system}; [
+              ost-toolkit
+              VTM
+              YAD-Studio
+            ];
+            token-path = config.sops.secrets.forgejo-runner-token.path;
+          };
+          mailer = {
+            enable = true;
+            email = email;
+            smtp-password-path = config.sops.secrets.forgejo-mail-password.path;
+          };
+          admin = {
+            enable = true;
+            login = "Tias";
+            password-file-path = config.sops.secrets.forgejo-admin-password.path;
+          };
         };
 
         imports = [
@@ -85,18 +129,6 @@ in {
             address = "178.208.81.239";
             gateway = "178.208.81.2";
             interface = "enp1s0";
-          })
-          (mkForgejoModule {
-            domain = "git.tias-dev.tech";
-            disableRegistration = true;
-            addDefaultRunner = true;
-            inherit email;
-            extraRunnerHostPackages = with inputs.tias-nixpkgs.packages.${system}; [
-              ost-toolkit
-              VTM
-              YAD-Studio
-            ];
-            opensshPort = 10100;
           })
           (mkMatrixServer {
             subdomain = "matrix";
