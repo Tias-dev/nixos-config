@@ -55,6 +55,11 @@ in {
       nixos = {config, ...}: {
         networking.domain = domain;
         disko.devices.disk.disk1.device = "/dev/sda";
+        services.postgresql = {
+          authentication = ''
+            host all all 100.74.70.117/32 md5
+          '';
+        };
 
         sops.secrets.ntfy-spec = {
           sopsFile = ../../secrets/per-server/tias-dev.tech/ntfy-spec.json;
