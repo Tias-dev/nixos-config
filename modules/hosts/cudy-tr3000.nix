@@ -11,7 +11,7 @@
 
     openwrt = {
       target = "mediatek/filogic";
-      profile = "cudy_tr3000-v1";
+      profile = "cudy_tr3000-v1-ubootmod";
       version = "25.12.7";
       deploy = {
         targetHost = "192.168.1.1";
