@@ -116,10 +116,10 @@ in {
             "XF86AudioLowerVolume" = "spawn noctalia msg volume-down";
             "XF86AudioMute" = "spawn noctalia msg volume-mute";
             "XF86AudioMicMute" = "spawn noctalia msg mic-mute";
-            "XF86AudioPlay" = "spawn noctalia msg audio toggle";
-            "XF86AudioStop" = "spawn noctalia msg audio stop";
-            "XF86AudioPrev" = "spawn noctalia msg audio previous";
-            "XF86AudioNext" = "spawn noctalia msg audio next";
+            "XF86AudioPlay" = "spawn noctalia msg media toggle";
+            "XF86AudioStop" = "spawn noctalia msg media stop";
+            "XF86AudioPrev" = "spawn noctalia msg media previous";
+            "XF86AudioNext" = "spawn noctalia msg media next";
             "XF86MonBrightnessUp" = "spawn noctalia msg brightness-up";
             "XF86MonBrightnessDown" = "spawn noctalia msg brightness-down";
 
