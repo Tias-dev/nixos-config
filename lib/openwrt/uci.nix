@@ -15,8 +15,18 @@
   # written as '\'' (close quote, escaped quote, reopen quote).
   quote = value: "'${lib.replaceStrings ["'"] ["'\\''"] (scalarToString value)}'";
 
+  # UCI only accepts letters, digits and underscores in a section name. A
+  # single invalid character (e.g. the hyphen in `allow-dhcp-renew`) makes
+  # `uci` abort the parse of the whole file, silently dropping every section
+  # after it. Names are cosmetic, so map anything else to an underscore.
+  sectionName = name: lib.stringAsChars (char:
+    if builtins.match "[A-Za-z0-9_]" char != null
+    then char
+    else "_")
+  name;
+
   renderSection = section:
-    "config ${section.type}${optionalString (section.name != null) " ${quote section.name}"}\n"
+    "config ${section.type}${optionalString (section.name != null) " ${quote (sectionName section.name)}"}\n"
     + concatMapStrings (name: "\toption ${name} ${quote section.options.${name}}\n") (builtins.attrNames section.options)
     + concatMapStrings (
       name:
