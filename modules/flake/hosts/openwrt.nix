@@ -133,10 +133,11 @@ in {
 
     apps =
       lib.optionalAttrs (system == "x86_64-linux")
-      (lib.mapAttrs' (name: build: lib.nameValuePair "openwrt-deploy-${name}" {
+      (lib.mapAttrs' (name: build:
+        lib.nameValuePair "openwrt-deploy-${name}" {
           type = "app";
           program = deployScript name openwrtHosts.${name} build;
         })
-        builds);
+      builds);
   };
 }

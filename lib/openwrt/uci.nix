@@ -19,11 +19,12 @@
   # single invalid character (e.g. the hyphen in `allow-dhcp-renew`) makes
   # `uci` abort the parse of the whole file, silently dropping every section
   # after it. Names are cosmetic, so map anything else to an underscore.
-  sectionName = name: lib.stringAsChars (char:
-    if builtins.match "[A-Za-z0-9_]" char != null
-    then char
-    else "_")
-  name;
+  sectionName = name:
+    lib.stringAsChars (char:
+      if builtins.match "[A-Za-z0-9_]" char != null
+      then char
+      else "_")
+    name;
 
   renderSection = section:
     "config ${section.type}${optionalString (section.name != null) " ${quote (sectionName section.name)}"}\n"

@@ -10,11 +10,12 @@
     }
   '';
 
-  lanReturn = concatMapStringsSep "\n" (cidr: ''
-    ip daddr ${cidr} tcp dport != ${toString tproxy.dnsPort} return
-    ip daddr ${cidr} udp dport != ${toString tproxy.dnsPort} return
-  '')
-  tproxy.lanCidrs;
+  lanReturn =
+    concatMapStringsSep "\n" (cidr: ''
+      ip daddr ${cidr} tcp dport != ${toString tproxy.dnsPort} return
+      ip daddr ${cidr} udp dport != ${toString tproxy.dnsPort} return
+    '')
+    tproxy.lanCidrs;
 
   outputPortExcludes = concatMapStringsSep "\n" (port: "udp dport ${toString port} return") tproxy.excludeOutputPorts;
 

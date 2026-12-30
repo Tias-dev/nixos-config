@@ -22,8 +22,16 @@ in
       procd_open_instance
       procd_set_param command ${concatMapStringsSep " " lib.escapeShellArg command}
     ${envLines service.environment}
-    ${optionalString (service.user != null) "  procd_set_param user ${lib.escapeShellArg service.user}\n"}${optionalString (service.group != null) "  procd_set_param group ${lib.escapeShellArg service.group}\n"}${optionalString service.respawn "  procd_set_param respawn\n"}  procd_set_param stdout ${if service.stdout then "1" else "0"}
-      procd_set_param stderr ${if service.stderr then "1" else "0"}
+    ${optionalString (service.user != null) "  procd_set_param user ${lib.escapeShellArg service.user}\n"}${optionalString (service.group != null) "  procd_set_param group ${lib.escapeShellArg service.group}\n"}${optionalString service.respawn "  procd_set_param respawn\n"}  procd_set_param stdout ${
+      if service.stdout
+      then "1"
+      else "0"
+    }
+      procd_set_param stderr ${
+      if service.stderr
+      then "1"
+      else "0"
+    }
     ${indent service.extraProcd}
       procd_close_instance
     ${indent service.postStart}
