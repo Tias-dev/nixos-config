@@ -110,7 +110,7 @@
 
     START=00
     STOP=99
-    USE_PROCD=0
+    USE_PROCD=
 
     start() {
     ${concatMapStrings (name: let
@@ -170,7 +170,7 @@
         // {
           description = "AdGuard Home DNS server";
           start = 61;
-          command = "/tmp/adguardhome/AdGuardHome";
+          command = "/tmp/adguardhome/AdGuardHome/AdGuardHome";
           arguments = [
             "--config"
             "/tmp/adguardhome/AdGuardHome.yaml"
