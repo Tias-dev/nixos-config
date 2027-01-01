@@ -1,5 +1,5 @@
 {lib, ...}: let
-  inherit (lib) types mkOption;
+  inherit (lib) types mkOption mkEnableOption;
 
   scalar = types.either types.str (types.either types.int (types.either types.bool types.float));
 
@@ -296,6 +296,7 @@ in {
             TPROXY hook ({-150}), so DNS must be left untouched here.
           '';
         };
+        blockQUIC = mkEnableOption "Block quic traffic (udp over 443 port)";
         excludeOutputPorts = mkOption {
           type = types.listOf types.port;
           default = [123];

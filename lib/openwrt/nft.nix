@@ -36,6 +36,10 @@
   # we mark it here; the fwmark ip rule sends it to the `local ... dev lo`
   # route in table 100, so it re-enters prerouting and is TPROXY'd there.
   markRule = "meta mark set mark | ${tproxy.mark}";
+
+  # Xray doesn't support proxying QUIC traffic so we disable it
+  # Browsers will have to fallback to default http/2 connection after QUIC failed
+  blockQUIC = lib.optionalString tproxy.blockQUIC "ip protocol udp dport 443 block";
 in ''
   ${optionalString tproxy.enable ''
     ${reserved}
@@ -43,8 +47,10 @@ in ''
     chain xray_prerouting {
       type filter hook prerouting priority mangle; policy accept;
       ip daddr $XRAY_RESERVED_IP return
+      ip protocol udp dport {67, 68} return # dhcp allow
     ${dnsBypass}
     ${lanReturn}
+    ${blockQUIC}
       ip protocol tcp ${tproxyRule} ${markRule}
       ip protocol udp ${tproxyRule} ${markRule}
     }

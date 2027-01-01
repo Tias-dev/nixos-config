@@ -538,6 +538,7 @@
   });
 in
   assert assertPayloadDestinations;
-  assert lib.assertMsg (!xray.enable || xray.config != null) "openwrt.xray.config is required when xray.enable = true"; {
+  assert lib.assertMsg (!xray.enable || xray.config != null) "openwrt.xray.config is required when xray.enable = true";
+  assert lib.assertMsg (!config.nftables.tproxy.enable || xray.enable) "xray is required when nftables.tproxy.enable = true"; {
     inherit image imageFiles uciFiles packages payloadFiles allPayloads allServices;
   }
