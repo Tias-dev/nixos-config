@@ -93,7 +93,7 @@
         fi
 
         ssh_opts=(-o StrictHostKeyChecking=accept-new -p ${toString port})
-        scp_opts=(-o StrictHostKeyChecking=accept-new -P ${toString port})
+        scp_opts=(-O -o StrictHostKeyChecking=accept-new -P ${toString port})
         remote="${user}@$target"
 
         case "$mode" in
@@ -108,9 +108,8 @@
               echo "no sysupgrade image found in ${build.image}" >&2
               exit 2
             fi
-            scp "''${scp_opts[@]}" "$image" "$remote:/tmp/openwrt-sysupgrade.bin"
-            ssh "''${ssh_opts[@]}" "$remote" \
-              'sysupgrade -n /tmp/openwrt-sysupgrade.bin'
+            scp "''${scp_opts[@]}" "$image" "$remote:/tmp/"
+            ssh "''${ssh_opts[@]}" "$remote" "sysupgrade -n /tmp/$image"
             ;;
           *)
             echo "unknown mode: $mode" >&2
