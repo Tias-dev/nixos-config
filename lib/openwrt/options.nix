@@ -221,6 +221,17 @@ in {
       description = "Extra files copied into the image, keyed by absolute path.";
     };
 
+    assertions = mkOption {
+      type = types.listOf (types.submodule {
+        options = {
+          assertion = mkOption {type = types.bool;};
+          message = mkOption {type = types.str;};
+        };
+      });
+      default = [];
+      description = "Configuration checks reported before the image is built.";
+    };
+
     services = mkOption {
       type = types.attrsOf serviceType;
       default = {};
@@ -368,102 +379,6 @@ in {
       extraRules = mkOption {
         type = types.listOf firewallRuleType;
         default = [];
-      };
-    };
-
-    adguard = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-      };
-      port = mkOption {
-        type = types.port;
-        default = 53;
-      };
-      webPort = mkOption {
-        type = types.port;
-        default = 3000;
-      };
-      bindHosts = mkOption {
-        type = types.listOf types.str;
-        default = ["0.0.0.0"];
-      };
-      upstreams = mkOption {
-        type = types.listOf types.str;
-        default = [
-          "https://1.1.1.1/dns-query"
-          "https://dns.google/dns-query"
-        ];
-      };
-      bootstrapDns = mkOption {
-        type = types.listOf types.str;
-        default = ["1.1.1.1" "8.8.8.8"];
-      };
-      adminUser = mkOption {
-        type = types.str;
-        default = "admin";
-      };
-      adminPasswordHash = mkOption {
-        type = types.str;
-        default = "$2b$05$AMklKLKveRRkiPV46QJqyOvUoCRn9XSKwpPKSQmgkCDMtPxEiWeGa";
-        description = "bcrypt hash. The default is the hash of 'changeme'.";
-      };
-      filters = mkOption {
-        type = types.listOf (types.submodule {
-          options = {
-            name = mkOption {type = types.str;};
-            url = mkOption {type = types.str;};
-            enabled = mkOption {
-              type = types.bool;
-              default = true;
-            };
-          };
-        });
-        default = [];
-      };
-      extraConfig = mkOption {
-        type = types.attrs;
-        default = {};
-        description = "Recursively merged into the generated AdGuardHome.yaml.";
-      };
-      schemaVersion = mkOption {
-        type = types.int;
-        default = 35;
-        description = ''
-          AdGuard Home config schema version. Must match the pinned release
-          (schema 35 for AdGuard Home 1.0.3). A partial config is merged onto
-          AdGuard's built-in defaults, so this must not trigger migrations.
-        '';
-      };
-      version = mkOption {
-        type = types.str;
-        default = "1.0.3";
-      };
-      hash = mkOption {
-        type = types.str;
-        default = "sha256-h8zA0jX01rF0bKFz1N+ea63aCgP/kcSZxL9tLfeM7kU=";
-        description = "SRI hash of AdGuardHome_linux_arm64.tar.gz.";
-      };
-    };
-
-    xray = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-      };
-      config = mkOption {
-        type = types.nullOr (types.either types.path types.lines);
-        default = null;
-        description = "Xray JSON config file. Required when xray.enable is true.";
-      };
-      version = mkOption {
-        type = types.str;
-        default = "26.12.22";
-      };
-      hash = mkOption {
-        type = types.str;
-        default = "sha256-goW7aUfNVJq97jkewCKGC98SMKQQtPxXvS7L7b6cS9Y=";
-        description = "SRI hash of Xray-linux-arm64-v8a.zip.";
       };
     };
 

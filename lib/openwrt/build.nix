@@ -7,7 +7,7 @@
 }: let
   inherit (lib) concatMapStrings optionalString optionals;
 
-  inherit (config) adguard xray wireguard;
+  inherit (config) wireguard;
 
   section = type: name: options: lists: {
     inherit type name options lists;
@@ -16,79 +16,19 @@
   pad = value: lib.fixedWidthString 2 "0" (toString value);
 
   # ---------------------------------------------------------------------------
-  # Upstream binaries
-  # ---------------------------------------------------------------------------
-
-  xrayArchive =
-    if xray.enable
-    then
-      pkgs.fetchurl {
-        url = "https://github.com/XTLS/Xray-core/releases/download/v${xray.version}/Xray-linux-arm64-v8a.zip";
-        hash = xray.hash;
-      }
-    else null;
-
-  xraySource =
-    if xray.enable
-    then
-      pkgs.runCommand "xray-${xray.version}" {
-        nativeBuildInputs = [pkgs.unzip];
-        dontFixup = true;
-      } ''
-        mkdir -p $out
-        unzip -q ${xrayArchive} -d $out
-        chmod +x $out/xray
-      ''
-    else null;
-
-  adguardArchive =
-    if adguard.enable
-    then
-      pkgs.fetchurl {
-        url = "https://github.com/AdguardTeam/AdGuardHome/releases/download/v${adguard.version}/AdGuardHome_linux_arm64.tar.gz";
-        hash = adguard.hash;
-      }
-    else null;
-
-  adguardSource =
-    if adguard.enable
-    then
-      pkgs.runCommand "adguardhome-${adguard.version}" {
-        nativeBuildInputs = [pkgs.gnutar pkgs.gzip];
-        dontFixup = true;
-      } ''
-        mkdir -p $out
-        tar -xzf ${adguardArchive} -C $out --strip-components=1
-        chmod +x $out/AdGuardHome
-      ''
-    else null;
-
-  # ---------------------------------------------------------------------------
   # Payloads
   # ---------------------------------------------------------------------------
 
-  autoPayloads =
-    lib.optionalAttrs xray.enable {
-      xray = {
-        source = xraySource;
-        destination = "/tmp/xray";
-      };
-    }
-    // lib.optionalAttrs adguard.enable {
-      adguardhome = {
-        source = adguardSource;
-        destination = "/tmp/adguardhome";
-      };
-    };
-
-  allPayloads = autoPayloads // config.payloads;
+  allPayloads = config.payloads;
 
   assertPayloadDestinations = lib.assertMsg (
     lib.all (payload: lib.hasPrefix "/tmp/" payload.destination || lib.hasPrefix "/run/" payload.destination) (lib.attrValues allPayloads)
   ) "openwrt.payloads.*.destination must be under /tmp/ or /run/";
 
   mkPayload = name: payload: let
-    source = lib.escapeShellArg (toString payload.source);
+    # Interpolate instead of `toString`: coercing a path this way copies it
+    # into the store and keeps the string context, so the build can read it.
+    source = lib.escapeShellArg "${payload.source}";
   in
     pkgs.runCommand "openwrt-payload-${name}" {
       nativeBuildInputs = [pkgs.gnutar pkgs.xz];
@@ -133,58 +73,7 @@
   # Services
   # ---------------------------------------------------------------------------
 
-  serviceDefaults = {
-    enable = true;
-    description = "";
-    start = 50;
-    stop = 10;
-    command = "";
-    arguments = [];
-    environment = {};
-    user = null;
-    group = null;
-    respawn = true;
-    stdout = true;
-    stderr = true;
-    preStart = "";
-    postStart = "";
-    reload = null;
-    extraProcd = "";
-  };
-
-  autoServices =
-    lib.optionalAttrs xray.enable {
-      xray =
-        serviceDefaults
-        // {
-          description = "Xray transparent proxy";
-          start = 60;
-          command = "/tmp/xray/xray";
-          arguments = ["run" "-config" "/etc/nix-openwrt/xray.json"];
-          environment = {XRAY_LOCATION_ASSET = "/tmp/xray";};
-        };
-    }
-    // lib.optionalAttrs adguard.enable {
-      adguardhome =
-        serviceDefaults
-        // {
-          description = "AdGuard Home DNS server";
-          start = 61;
-          command = "/tmp/adguardhome/AdGuardHome/AdGuardHome";
-          arguments = [
-            "--config"
-            "/tmp/adguardhome/AdGuardHome.yaml"
-            "--work-dir"
-            "/tmp/adguardhome"
-          ];
-          preStart = ''
-            mkdir -p /tmp/adguardhome
-            cp /etc/nix-openwrt/adguardhome.yaml /tmp/adguardhome/AdGuardHome.yaml
-          '';
-        };
-    };
-
-  allServices = removeAttrs (autoServices // config.services) ["nix-payloads"];
+  allServices = removeAttrs config.services ["nix-payloads"];
 
   # ---------------------------------------------------------------------------
   # UCI
@@ -320,52 +209,6 @@
     ${concatMapStrings (name: "${toString config.policyRouting.tables.${name}} ${name}\n") (lib.attrNames config.policyRouting.tables)}
   '';
 
-  xrayConfigFile =
-    if xray.config == null
-    then null
-    else if builtins.isPath xray.config
-    then xray.config
-    else pkgs.writeText "xray.json" xray.config;
-
-  adguardConfig =
-    lib.recursiveUpdate {
-      http = {
-        address = "${builtins.head adguard.bindHosts}:${toString adguard.webPort}";
-        session_ttl = "720h";
-      };
-      users = [
-        {
-          name = adguard.adminUser;
-          password = adguard.adminPasswordHash;
-        }
-      ];
-      auth_attempts = 5;
-      block_auth_min = 15;
-      http_proxy = "";
-      language = "en";
-      theme = "auto";
-      dns = {
-        bind_hosts = adguard.bindHosts;
-        port = adguard.port;
-        upstream_dns = adguard.upstreams;
-        bootstrap_dns = adguard.bootstrapDns;
-        upstream_mode = "load_balance";
-        fallback_dns = [];
-        ratelimit = 0;
-        refuse_any = true;
-        edns_cs_enabled = false;
-      };
-      filters =
-        map (filter: {
-          inherit (filter) name url enabled;
-        })
-        adguard.filters;
-      schema_version = adguard.schemaVersion;
-    }
-    adguard.extraConfig;
-
-  adguardConfigFile = (pkgs.formats.yaml {}).generate "AdGuardHome.yaml" adguardConfig;
-
   applyUciScript = pkgs.writeText "99-nix-openwrt" ''
     #!/bin/sh
     set -e
@@ -452,16 +295,8 @@
 
       install -m644 ${sysctlFile} $out/etc/sysctl.d/10-nix-openwrt.conf
 
-      ${optionalString (xrayConfigFile != null) ''
-        install -m600 ${xrayConfigFile} $out/etc/nix-openwrt/xray.json
-      ''}
-
-      ${optionalString adguard.enable ''
-        install -m600 ${adguardConfigFile} $out/etc/nix-openwrt/adguardhome.yaml
-      ''}
-
       ${concatMapStrings (path: let
-          source = lib.escapeShellArg (toString (fileSource path allFiles.${path}));
+          source = lib.escapeShellArg "${fileSource path allFiles.${path}}";
         in ''
           if [ -d ${source} ]; then
             mkdir -p "$out${path}"
@@ -538,7 +373,9 @@
   });
 in
   assert assertPayloadDestinations;
-  assert lib.assertMsg (!xray.enable || xray.config != null) "openwrt.xray.config is required when xray.enable = true";
-  assert lib.assertMsg (!config.nftables.tproxy.enable || xray.enable) "xray is required when nftables.tproxy.enable = true"; {
+  assert lib.assertMsg (!config.nftables.tproxy.enable || config.xray.enable) "openwrt.xray is required when openwrt.nftables.tproxy.enable = true";
+  assert lib.assertMsg (lib.all (assertion: assertion.assertion) config.assertions) (
+    lib.concatMapStrings (assertion: "${assertion.message}\n") (lib.filter (assertion: !assertion.assertion) config.assertions)
+  ); {
     inherit image imageFiles uciFiles packages payloadFiles allPayloads allServices;
   }

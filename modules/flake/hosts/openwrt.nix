@@ -12,9 +12,13 @@
 
   buildHost = name: host: let
     evaluated = lib.evalModules {
-      specialArgs = {inherit name;};
+      specialArgs = {
+        inherit name;
+        pkgs = imagePkgs;
+      };
       modules = [
         (import ../../../lib/openwrt/options.nix {inherit lib;})
+        (import ../../../lib/openwrt/modules)
         host.config.openwrt
         {
           hostname = lib.mkDefault host.hostname;
