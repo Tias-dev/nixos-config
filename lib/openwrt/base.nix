@@ -1,5 +1,5 @@
 {lib}: let
-  inherit (lib) optional;
+  inherit (lib) optional optionals optionalAttrs;
 
   section = type: name: options: lists: {
     inherit type name options lists;
@@ -13,13 +13,83 @@ in {
     zonename,
     lan,
     wan,
+    wifi,
     adguard,
   }: let
     lanAddress = lan.address;
-    wanDns =
+    defaultDns =
       if adguard.enable
       then ["127.0.0.1"]
       else ["1.1.1.1" "8.8.8.8"];
+    wanDns = defaultDns;
+
+    # The WiFi uplink only needs a generated interface when it does not reuse
+    # the existing wired WAN. `wan`/`wan6` are already configured above.
+    hasWifiClientInterface =
+      wifi.client.enable
+      && wifi.client.network != "wan"
+      && wifi.client.network != "wan6";
+
+    wifiClientOptions =
+      {proto = wifi.client.proto; peerdns = false;}
+      // optionalAttrs (wifi.client.metric != null) {inherit (wifi.client) metric;}
+      // optionalAttrs (wifi.client.proto == "static" && wifi.client.ipaddr != null) {inherit (wifi.client) ipaddr;}
+      // optionalAttrs (wifi.client.proto == "static" && wifi.client.netmask != null) {inherit (wifi.client) netmask;}
+      // optionalAttrs (wifi.client.proto == "static" && wifi.client.gateway != null) {inherit (wifi.client) gateway;};
+
+    wifiClientDns =
+      if wifi.client.dns != []
+      then wifi.client.dns
+      else defaultDns;
+
+    # WiFi clients can only join the LAN through a bridge, so promote the
+    # wired LAN device to one when the access point uses the lan network.
+    lanBridge =
+      wifi.ap.enable
+      && wifi.ap.network == "lan"
+      && !(lib.hasPrefix "br-" lan.device);
+    lanDevice =
+      if lanBridge
+      then "br-lan"
+      else lan.device;
+
+    wifiEnabled = wifi.radios != {} || wifi.ap.enable || wifi.client.enable;
+
+    wirelessSections =
+      map (name: let
+        radio = wifi.radios.${name};
+      in
+        section "wifi-device" name ({
+            type = "mac80211";
+            inherit (radio) path band channel disabled;
+          }
+          // optionalAttrs (wifi.country != "") {inherit (wifi) country;}
+          // optionalAttrs (radio.htmode != null) {inherit (radio) htmode;}
+          // radio.extraOptions)
+        {})
+      (lib.attrNames wifi.radios)
+      ++ optionals wifi.ap.enable [
+        (section "wifi-iface" "lan_ap" ({
+            inherit (wifi.ap) device network ssid encryption;
+            mode = "ap";
+            disabled = false;
+          }
+          // optionalAttrs (wifi.ap.key != null) {inherit (wifi.ap) key;}
+          // optionalAttrs wifi.ap.hidden {hidden = true;}
+          // optionalAttrs wifi.ap.isolate {isolate = true;}
+          // wifi.ap.extraOptions)
+        {})
+      ]
+      ++ optionals wifi.client.enable [
+        (section "wifi-iface" "wan_client" ({
+            inherit (wifi.client) device network ssid encryption;
+            mode = "sta";
+            disabled = false;
+          }
+          // optionalAttrs (wifi.client.key != null) {inherit (wifi.client) key;}
+          // wifi.client.extraOptions)
+        {})
+      ];
   in {
     system = [
       (section "system" null {
@@ -44,36 +114,46 @@ in {
         })
     ];
 
-    network = [
-      (section "interface" "loopback" {
-        device = "lo";
-        proto = "static";
-        ipaddr = "127.0.0.1";
-        netmask = "255.0.0.0";
-      } {})
-      (section "globals" "globals" {} {})
-      (section "interface" "lan" {
-        device = lan.device;
-        proto = "static";
-        ipaddr = lanAddress;
-        netmask = lan.netmask;
-        ip6assign = "60";
-      } {})
-      (section "interface" "wan" {
+    network =
+      optional lanBridge (section "device" "br_lan" {
+        name = "br-lan";
+        type = "bridge";
+      } {
+        ports = [lan.device];
+      })
+      ++ [
+        (section "interface" "loopback" {
+          device = "lo";
+          proto = "static";
+          ipaddr = "127.0.0.1";
+          netmask = "255.0.0.0";
+        } {})
+        (section "globals" "globals" {} {})
+        (section "interface" "lan" {
+          device = lanDevice;
+          proto = "static";
+          ipaddr = lanAddress;
+          netmask = lan.netmask;
+          ip6assign = "60";
+        } {})
+        (section "interface" "wan" {
+            device = wan.device;
+            proto = wan.proto;
+            peerdns = false;
+          } {
+            dns = wanDns;
+          })
+        (section "interface" "wan6" {
           device = wan.device;
-          proto = wan.proto;
+          proto = "dhcpv6";
+          reqaddress = "try";
+          reqprefix = "auto";
           peerdns = false;
-        } {
-          dns = wanDns;
-        })
-      (section "interface" "wan6" {
-        device = wan.device;
-        proto = "dhcpv6";
-        reqaddress = "try";
-        reqprefix = "auto";
-        peerdns = false;
-      } {})
-    ];
+        } {})
+      ]
+      ++ optional hasWifiClientInterface (section "interface" wifi.client.network wifiClientOptions {
+        dns = wifiClientDns;
+      });
 
     dhcp = [
       (section "dnsmasq" null {
@@ -147,7 +227,9 @@ in {
             masq = true;
             mtu_fix = true;
           } {
-            network = ["wan" "wan6"];
+            network =
+              ["wan" "wan6"]
+              ++ optional hasWifiClientInterface wifi.client.network;
           })
         (section "forwarding" "lan_wan" {
           src = "lan";
@@ -251,5 +333,6 @@ in {
         dest_port = adguard.port;
         target = "DNAT";
       } {});
-  };
+  }
+  // optionalAttrs wifiEnabled {wireless = wirelessSections;};
 }

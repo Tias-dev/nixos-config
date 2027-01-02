@@ -197,6 +197,171 @@ in {
       };
     };
 
+    wifi = {
+      country = mkOption {
+        type = types.str;
+        default = "";
+        description = ''
+          Regulatory country code (ISO 3166-1 alpha-2) written to every
+          explicitly declared radio. Empty leaves OpenWrt on the world domain.
+        '';
+      };
+
+      radios = mkOption {
+        type = types.attrsOf (types.submodule {
+          options = {
+            path = mkOption {
+              type = types.str;
+              description = ''
+                Radio path as reported by `wifi config`, for example
+                `platform/soc/18000000.wifi` or `platform/soc/18000000.wifi+1`.
+              '';
+            };
+            band = mkOption {
+              type = types.enum ["2g" "5g" "6g" "60g"];
+              default = "2g";
+            };
+            channel = mkOption {
+              type = types.str;
+              default = "auto";
+            };
+            htmode = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              description = "HT/VHT/HE mode, e.g. `HE20` or `HE80`. Null leaves it to the driver.";
+            };
+            disabled = mkOption {
+              type = types.bool;
+              default = false;
+            };
+            extraOptions = mkOption {
+              type = types.attrsOf scalar;
+              default = {};
+              description = "Extra `wifi-device` options.";
+            };
+          };
+        });
+        default = {};
+        description = ''
+          Radios declared explicitly, keyed by the UCI section name used by
+          `wifi.ap.device` and `wifi.client.device` (`radio0`, `radio1`, ...).
+          When empty, OpenWrt's `wifi config` autodetection creates the radio
+          sections at first boot.
+        '';
+      };
+
+      ap = {
+        enable = mkEnableOption "a WiFi access point for LAN devices";
+        device = mkOption {
+          type = types.str;
+          default = "radio0";
+          description = "Radio section (see `wifi.radios`) used for the access point.";
+        };
+        network = mkOption {
+          type = types.str;
+          default = "lan";
+          description = "Logical network the access point is bridged into.";
+        };
+        ssid = mkOption {
+          type = types.str;
+          default = "OpenWrt";
+        };
+        encryption = mkOption {
+          type = types.str;
+          default = "psk2+ccmp";
+          description = "UCI `encryption` value. Use `none` for an open network.";
+        };
+        key = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "WPA passphrase. Required unless `encryption = \"none\"`.";
+        };
+        hidden = mkOption {
+          type = types.bool;
+          default = false;
+        };
+        isolate = mkOption {
+          type = types.bool;
+          default = false;
+          description = "Prevent clients on this SSID from talking to each other.";
+        };
+        extraOptions = mkOption {
+          type = types.attrsOf scalar;
+          default = {};
+          description = "Extra `wifi-iface` options.";
+        };
+      };
+
+      client = {
+        enable = mkEnableOption "the router's own WiFi uplink (STA) as its WAN gateway";
+        device = mkOption {
+          type = types.str;
+          default = "radio0";
+          description = "Radio section (see `wifi.radios`) used for the uplink.";
+        };
+        network = mkOption {
+          type = types.str;
+          default = "wwan";
+          description = ''
+            Logical network for the uplink. When it is new (the default
+            `wwan`), an interface is generated and added to the `wan` firewall
+            zone. Set it to `wan` to attach the uplink to the existing wired
+            WAN interface instead.
+          '';
+        };
+        ssid = mkOption {
+          type = types.str;
+          default = "";
+          description = "SSID of the upstream access point.";
+        };
+        encryption = mkOption {
+          type = types.str;
+          default = "psk2+ccmp";
+          description = "UCI `encryption` value. Use `none` for an open network.";
+        };
+        key = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "WPA passphrase. Required unless `encryption = \"none\"`.";
+        };
+        proto = mkOption {
+          type = types.enum ["dhcp" "static"];
+          default = "dhcp";
+        };
+        metric = mkOption {
+          type = types.nullOr types.int;
+          default = 10;
+          description = ''
+            Route metric of the generated uplink interface. Higher than the
+            wired WAN's default so Ethernet is preferred while both are up.
+          '';
+        };
+        ipaddr = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "Static address, used when `client.proto = \"static\"`.";
+        };
+        netmask = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+        };
+        gateway = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+        };
+        dns = mkOption {
+          type = types.listOf types.str;
+          default = [];
+          description = "DNS servers for the uplink. Empty uses AdGuard or the public defaults.";
+        };
+        extraOptions = mkOption {
+          type = types.attrsOf scalar;
+          default = {};
+          description = "Extra `wifi-iface` options.";
+        };
+      };
+    };
+
     extraPackages = mkOption {
       type = types.listOf types.str;
       default = [];

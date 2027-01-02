@@ -54,6 +54,51 @@ target already has the packages baked into the image (`kmod-nft-tproxy`,
 `ip-full`, `xz-utils`, `tar`, `ca-bundle`). It writes the ~17 MB of payloads to
 the overlay, which may not fit if the overlay is nearly full.
 
+## WiFi
+
+No WiFi network is served unless enabled. The two options are independent and
+can run at the same time, typically on different radios:
+
+* `openwrt.wifi.ap` creates a normal access point, bridged into the `lan`
+  network, so WiFi clients behave like Ethernet LAN devices.
+* `openwrt.wifi.client` makes the router join an upstream access point in STA
+  mode and use it as its WAN gateway.
+
+The Cudy host declares `radio0` (2.4 GHz) and `radio1` (5 GHz) in
+`openwrt.wifi.radios`, which keeps the section names stable. For other devices,
+declare the radios the same way using the path shown by `wifi config`, or leave
+`wifi.radios = {}` and let OpenWrt autodetect `radio0`, `radio1`, ... at first
+boot.
+
+```nix
+wifi = {
+  country = "RU";
+  ap = {
+    enable = true;
+    device = "radio1";
+    ssid = "cudy-tr3000";
+    key = "change-me";
+  };
+  client = {
+    enable = true;
+    device = "radio0";
+    ssid = "upstream-wifi";
+    key = "change-me";
+  };
+};
+```
+
+Enabling the AP also promotes the wired LAN device to a `br-lan` bridge, so
+wired and wireless clients share the same L2 segment and DHCP/RA setup.
+
+The uplink defaults to a separate `wwan` DHCP interface that is added to the
+`wan` firewall zone, so the wired WAN (`eth0`) can stay connected as a fallback.
+Set `wifi.client.network = "wan"` to attach the uplink to the existing `wan`
+interface instead. `wifi.ap.encryption` and `wifi.client.encryption` default to
+`psk2+ccmp`; use `none` for an open network, in which case no key is needed.
+The generated uplink interface uses route metric `10` (`wifi.client.metric`),
+so a connected wired WAN is preferred and WiFi becomes the fallback.
+
 ## Required placeholders
 
 Replace these before real use:

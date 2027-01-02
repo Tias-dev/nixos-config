@@ -81,7 +81,7 @@
 
   baseUci = (import ./base.nix {inherit lib;}).mkBaseUci {
     inherit (config) hostname timezone zonename adguard;
-    inherit (config) lan wan;
+    inherit (config) lan wan wifi;
   };
 
   routeType = family:
@@ -312,6 +312,36 @@
   # ImageBuilder
   # ---------------------------------------------------------------------------
 
+  needsWpad = config.wifi.ap.enable || config.wifi.client.enable;
+  hasWpad = lib.any (pkg: lib.hasPrefix "wpad" pkg) (host.openwrt.packages ++ config.extraPackages);
+
+  wifiAssertions = [
+    {
+      assertion = config.wifi.radios == {} || !config.wifi.ap.enable || lib.hasAttr config.wifi.ap.device config.wifi.radios;
+      message = "openwrt.wifi.ap.device = \"${config.wifi.ap.device}\" is not declared in openwrt.wifi.radios";
+    }
+    {
+      assertion = config.wifi.radios == {} || !config.wifi.client.enable || lib.hasAttr config.wifi.client.device config.wifi.radios;
+      message = "openwrt.wifi.client.device = \"${config.wifi.client.device}\" is not declared in openwrt.wifi.radios";
+    }
+    {
+      assertion = !config.wifi.ap.enable || config.wifi.ap.encryption == "none" || config.wifi.ap.key != null;
+      message = "openwrt.wifi.ap.key is required unless openwrt.wifi.ap.encryption = \"none\"";
+    }
+    {
+      assertion = !config.wifi.client.enable || config.wifi.client.encryption == "none" || config.wifi.client.key != null;
+      message = "openwrt.wifi.client.key is required unless openwrt.wifi.client.encryption = \"none\"";
+    }
+    {
+      assertion = !config.wifi.client.enable || config.wifi.client.ssid != "";
+      message = "openwrt.wifi.client.ssid is required when openwrt.wifi.client.enable = true";
+    }
+    {
+      assertion = !config.wifi.client.enable || config.wifi.client.proto != "static" || config.wifi.client.ipaddr != null;
+      message = "openwrt.wifi.client.ipaddr is required when openwrt.wifi.client.proto = \"static\"";
+    }
+  ];
+
   packages =
     [
       "kmod-nft-tproxy"
@@ -321,6 +351,7 @@
       "ca-bundle"
     ]
     ++ optionals wireguard.enable ["kmod-wireguard" "wireguard-tools"]
+    ++ optionals (needsWpad && !hasWpad) ["wpad-basic-mbedtls"]
     ++ host.openwrt.packages
     ++ config.extraPackages;
 
@@ -374,8 +405,8 @@
 in
   assert assertPayloadDestinations;
   assert lib.assertMsg (!config.nftables.tproxy.enable || config.xray.enable) "openwrt.xray is required when openwrt.nftables.tproxy.enable = true";
-  assert lib.assertMsg (lib.all (assertion: assertion.assertion) config.assertions) (
-    lib.concatMapStrings (assertion: "${assertion.message}\n") (lib.filter (assertion: !assertion.assertion) config.assertions)
+  assert lib.assertMsg (lib.all (assertion: assertion.assertion) (config.assertions ++ wifiAssertions)) (
+    lib.concatMapStrings (assertion: "${assertion.message}\n") (lib.filter (assertion: !assertion.assertion) (config.assertions ++ wifiAssertions))
   ); {
     inherit image imageFiles uciFiles packages payloadFiles allPayloads allServices;
   }

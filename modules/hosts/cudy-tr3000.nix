@@ -28,6 +28,41 @@
       lan.device = "eth1";
       wan.device = "eth0";
 
+      # MT7981 exposes one 2.4 GHz and one 5 GHz radio. They are declared here
+      # so the names `radio0`/`radio1` are stable; no SSID is broadcast and no
+      # uplink is joined until `wifi.ap.enable`/`wifi.client.enable` is set.
+      wifi.radios = {
+        radio0 = {
+          path = "platform/soc/18000000.wifi";
+          band = "2g";
+          channel = "auto";
+          htmode = "HE20";
+        };
+        radio1 = {
+          path = "platform/soc/18000000.wifi+1";
+          band = "5g";
+          channel = "auto";
+          htmode = "HE80";
+        };
+      };
+
+      # WiFi access point for LAN devices, bridged into the `lan` network.
+      # wifi.ap = {
+      #   enable = true;
+      #   device = "radio1";
+      #   ssid = "cudy-tr3000";
+      #   key = "change-me";
+      # };
+
+      # The router's own WiFi uplink: join an upstream access point and use it
+      # as the WAN gateway. The wired WAN keeps working in parallel.
+      # wifi.client = {
+      #   enable = true;
+      #   device = "radio0";
+      #   ssid = "upstream-wifi";
+      #   key = "change-me";
+      # };
+
       nftables = {
         enable = true;
         tproxy = {
